@@ -1,16 +1,16 @@
 function Get-DattoRMMSiteFilter {
 <#
     .SYNOPSIS
-        Fetches the site device filters (that the user can see with administrator role)
+        Gets the site device filters (that the user can see with administrator role)
         of the site identified by the given site Uid
 
     .DESCRIPTION
-        The Get-DattoRMMSiteFilter cmdlet fetches the site device filters
+        The Get-DattoRMMSiteFilter cmdlet gets the site device filters
         (that the user can see with administrator role) of the site identified
         by the given site Uid
 
     .PARAMETER SiteUID
-        Fetches data of a specific site identified by the given site Uid
+        Gets data of a specific site identified by the given site Uid
 
     .PARAMETER Page
         Return items starting from the defined page number
@@ -28,15 +28,15 @@ function Get-DattoRMMSiteFilter {
     .EXAMPLE
         Get-DattoRMMSiteFilter
 
-        Prompts for a site Uid and fetches data of the site
+        Prompts for a site Uid and gets data of the site
 
     .EXAMPLE
         Get-DattoRMMSiteFilter -SiteUID '123456789'
 
-        Fetches data for the specific site Id
+        Gets data of the site's filters identified by the given site Id
 
     .EXAMPLE
-        Get-DattoRMMAccountAlert -SiteUID '123456789' -Page 2 -Max 5
+        Get-DattoRMMSiteFilter -SiteUID '123456789' -Page 2 -Max 5
 
         Get the first defined number of items from the define page
 

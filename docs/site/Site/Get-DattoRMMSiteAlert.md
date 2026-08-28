@@ -11,7 +11,7 @@ title: Get-DattoRMMSiteAlert
 # Get-DattoRMMSiteAlert
 
 ## SYNOPSIS
-Fetches the alerts of the site identified by the given site Uid
+Gets the alerts of the site identified by the given site Uid
 
 ## SYNTAX
 
@@ -21,7 +21,7 @@ Get-DattoRMMSiteAlert [[-AlertType] <String>] [-SiteUID] <String> [-Muted] [[-Pa
 ```
 
 ## DESCRIPTION
-The Get-DattoRMMSiteAlert cmdlet fetches the alerts of the site
+The Get-DattoRMMSiteAlert cmdlet gets the alerts of the site
 identified by the given site Uid
 
 By default only open alerts are returned
@@ -33,18 +33,18 @@ By default only open alerts are returned
 Get-DattoRMMSiteAlert
 ```
 
-Prompts for a site Uid and fetches data of the site
+Prompts for a site Uid and gets data of the site's alerts
 
 ### EXAMPLE 2
 ```powershell
 Get-DattoRMMSiteAlert -SiteUID '123456789'
 ```
 
-Fetches data for the specific site Uid
+Gets data for the specific site Uid
 
 ### EXAMPLE 3
 ```powershell
-Get-DattoRMMAccountAlert -SiteUID '123456789' -Page 2 -Max 5
+Get-DattoRMMSiteAlert -SiteUID '123456789' -Page 2 -Max 5
 ```
 
 Get the first defined number of items from the define page
@@ -52,7 +52,7 @@ Get the first defined number of items from the define page
 ## PARAMETERS
 
 ### -AlertType
-Fetches data of the specific alert type
+Gets data of the specific alert type
 
 Allowed values:
     'All'
@@ -72,7 +72,7 @@ Accept wildcard characters: False
 ```
 
 ### -SiteUID
-Fetches data of the alert identified by the given site Id
+Gets data of the site's alerts identified by the given site Id
 
 ```yaml
 Type: String
@@ -87,7 +87,7 @@ Accept wildcard characters: False
 ```
 
 ### -Muted
-Fetches data of muted alerts
+Gets data of muted alerts
 
 ```yaml
 Type: SwitchParameter

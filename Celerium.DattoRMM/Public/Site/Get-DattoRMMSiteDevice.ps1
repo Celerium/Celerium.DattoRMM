@@ -1,20 +1,20 @@
 function Get-DattoRMMSiteDevice {
 <#
     .SYNOPSIS
-        Fetches the devices records of the site identified by the given site Uid
+        Gets the devices records of the site identified by the given site Uid
 
     .DESCRIPTION
-        The Get-DattoRMMSiteDevice cmdlet fetches the devices records of the
+        The Get-DattoRMMSiteDevice cmdlet gets the devices records of the
         site identified by the given site Uid
 
     .PARAMETER SiteUID
-        Fetches data of a specific site identified by the given site Uid
+        Gets data of a specific site identified by the given site Uid
 
     .PARAMETER FilterID
-        Fetches data of a specific site device identified by the given device Id
+        Gets data of a specific site device identified by the given device Id
 
     .PARAMETER NetworkInterface
-        Fetches the shortened devices records with network interface information
+        Gets the shortened devices records with network interface information
         of the site identified by the given site Uid
 
     .PARAMETER Page
@@ -33,12 +33,12 @@ function Get-DattoRMMSiteDevice {
     .EXAMPLE
         Get-DattoRMMSiteDevice
 
-        Prompts for a site Uid and fetches data of the site
+        Prompts for a site Uid and gets data of the site
 
     .EXAMPLE
         Get-DattoRMMSiteDevice -SiteUID '123456789'
 
-        Fetches data for the specific site Id
+        Gets data for the specific site Id
 
     .EXAMPLE
         Get-DattoRMMAccountAlert -SiteUID '123456789' -Page 2 -Max 5
