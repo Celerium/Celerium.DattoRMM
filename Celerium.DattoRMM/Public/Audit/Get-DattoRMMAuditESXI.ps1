@@ -1,49 +1,46 @@
 function Get-DattoRMMAuditESXI {
 <#
     .SYNOPSIS
-        Gets audit data of the ESXi host identified the given device Uid
+        Fetches audit data of the ESXi host identified the given device Uid
 
     .DESCRIPTION
-        The Get-DattoRMMAuditESXI cmdlet gets audit data of the
-        ESXi host identified the given device Uid
+        The Get-DattoRMMAuditESXI cmdlet invokes the GET method of the /v2/audit/esxihost/{deviceUid} endpoint (Fetches audit data of the ESXi host identified the given device Uid)
 
-        The device class must be of type "esxihost"
+        The device class must be of type "esxihost".
 
-    .PARAMETER DeviceUID
-        Return a device with the specific device uid
+    .PARAMETER DeviceUid
+        The UID of the device
 
-    .EXAMPLE
-        Get-DattoRMMAuditESXI
-
-        Prompts for a specific device uid to get audit data from
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMAuditESXI -DeviceUID '123456789'
+        Get-DattoRMMAuditESXI -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Returns audit data from the specific device uid
+        Returns the result of the /v2/audit/esxihost/{deviceUid} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/audit/esxihost/{deviceUid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID
+        [string]$DeviceUid,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -51,12 +48,19 @@ function Get-DattoRMMAuditESXI {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/audit/esxihost/$DeviceUID"
+        $ResourceUri = "/v2/audit/esxihost/$([System.Uri]::EscapeDataString($DeviceUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

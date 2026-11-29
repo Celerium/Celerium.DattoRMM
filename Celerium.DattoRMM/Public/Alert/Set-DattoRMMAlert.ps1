@@ -1,42 +1,80 @@
 function Set-DattoRMMAlert {
 <#
     .SYNOPSIS
-        Updates (resolves) an alert
+        Resolves the alert identified by the given alert Uid / Alerts can no longer be muted, as of the 8.9.0 release / Alerts can no longer be un-muted, as of the 8.9.0 release
 
     .DESCRIPTION
-        The Set-DattoRMMAlert cmdlet updates (resolves) an alert
+        Parameter set [ Resolve ] - The Set-DattoRMMAlert cmdlet invokes the POST method of the /v2/alert/{alertUid}/resolve endpoint (Resolves the alert identified by the given alert Uid)
 
-    .PARAMETER AlertUID
-        UID of the alert
+        Parameter set [ Mute ] (-Mute) - The Set-DattoRMMAlert cmdlet invokes the POST method of the /v2/alert/{alertUid}/mute endpoint (Alerts can no longer be muted, as of the 8.9.0 release)
+
+        This endpoint is deprecated by Datto and may be removed in a future API version
+
+        Parameter set [ Unmute ] (-Unmute) - The Set-DattoRMMAlert cmdlet invokes the POST method of the /v2/alert/{alertUid}/unmute endpoint (Alerts can no longer be un-muted, as of the 8.9.0 release)
+
+        This endpoint is deprecated by Datto and may be removed in a future API version
+
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER AlertUid
+        The UID of the alert
+
+    .PARAMETER Mute
+        Uses the POST /v2/alert/{alertUid}/mute endpoint (Alerts can no longer be muted, as of the 8.9.0 release)
+
+    .PARAMETER Unmute
+        Uses the POST /v2/alert/{alertUid}/unmute endpoint (Alerts can no longer be un-muted, as of the 8.9.0 release)
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoRMMAlert -AlertUID 12345
+        Set-DattoRMMAlert -AlertUid '00000000-0000-0000-0000-000000000000' -WhatIf
 
-        Updates (resolves) the alert with the defined Uid
+        Shows the POST request to the /v2/alert/{alertUid}/resolve endpoint without sending it
+
+    .EXAMPLE
+        Set-DattoRMMAlert -AlertUid '00000000-0000-0000-0000-000000000000' -Mute -WhatIf
+
+        Shows the POST request to the /v2/alert/{alertUid}/mute endpoint without sending it
+
+    .EXAMPLE
+        Set-DattoRMMAlert -AlertUid '00000000-0000-0000-0000-000000000000' -Unmute -WhatIf
+
+        Shows the POST request to the /v2/alert/{alertUid}/unmute endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/alert/{alertUid}/resolve
+        Endpoint : POST /v2/alert/{alertUid}/mute
+        Endpoint : POST /v2/alert/{alertUid}/unmute
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Alert/Set-DattoRMMAlert.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Update', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Resolve', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Resolve')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Mute')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Unmute')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$AlertUID
+        [string]$AlertUid,
 
+        [Parameter(Mandatory = $true, ParameterSetName = 'Mute')]
+        [switch]$Mute,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'Unmute')]
+        [switch]$Unmute,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -44,13 +82,32 @@ function Set-DattoRMMAlert {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/alert/$AlertUID/resolve"
+        switch ($PSCmdlet.ParameterSetName) {
+            'Resolve' {
+                $ResourceUri = "/v2/alert/$([System.Uri]::EscapeDataString($AlertUid))/resolve"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'AlertUid', 'Mute', 'Unmute'
+            }
+            'Mute' {
+                $ResourceUri = "/v2/alert/$([System.Uri]::EscapeDataString($AlertUid))/mute"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'AlertUid', 'Mute', 'Unmute'
+            }
+            'Unmute' {
+                $ResourceUri = "/v2/alert/$([System.Uri]::EscapeDataString($AlertUid))/unmute"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'AlertUid', 'Mute', 'Unmute'
+            }
+        }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

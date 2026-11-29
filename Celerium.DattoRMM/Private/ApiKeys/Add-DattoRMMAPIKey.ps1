@@ -1,41 +1,53 @@
 function Add-DattoRMMAPIKey {
 <#
     .SYNOPSIS
-        Sets your API key used to authenticate all API calls
+        Sets the API key & secret key used to authenticate all API calls
 
     .DESCRIPTION
-        The Add-DattoRMMAPIKey cmdlet sets your API key which is used to
-        authenticate all API calls made to DattoRMM
+        The Add-DattoRMMAPIKey cmdlet sets the API key & secret key which are used to request the
+        OAuth access token that authenticates all API calls made to the Datto RMM API
 
-        DattoRMM API keys can be generated via the DattoRMM web interface
-            Setup > Users > {user} > API
+        The API key is stored in memory as plain text & the secret key is stored in memory
+        as a SecureString
+
+        Datto RMM API keys are created for an API user in the Datto RMM web portal
+            Setup > Users > (user) > API Keys
+
+        Any cached access token is removed so that the next API call requests a new access
+        token with the new keys
 
     .PARAMETER ApiKey
-        Plain text API key
+        Defines your API key
 
     .PARAMETER ApiSecretKey
-        Plain text API secret key
+        Defines your API secret key as plain text
 
-        If not defined the cmdlet will prompt you to enter the API secret key which
-        will be stored as a SecureString
+        If neither ApiSecretKey nor ApiSecretKeySecureString is defined the cmdlet will prompt
+        you to enter the secret key which will be stored as a SecureString
 
-    .PARAMETER ApiKeySecureString
-        Input a SecureString object containing the API key
+    .PARAMETER ApiSecretKeySecureString
+        Input a SecureString object containing the API secret key
 
     .EXAMPLE
         Add-DattoRMMAPIKey -ApiKey '12345'
 
-        Prompts to enter in the API secret key which will be stored as a SecureString
+        Uses '12345' as the API key & prompts to enter in the secret key which
+        will be stored as a SecureString
 
     .EXAMPLE
-        Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKey '12345'
+        Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKey '123456789'
 
-        Converts the string to a SecureString and stores it in the global variable
+        Converts the secret key to a SecureString and stores both keys in global variables
 
     .EXAMPLE
-        'Celerium@Celerium.org' | Add-DattoRMMAPIKey -ApiKey '12345'
+        '123456789' | Add-DattoRMMAPIKey -ApiKey '12345'
 
-        Converts the string to a SecureString and stores it in the global variable
+        The secret key is passed in from the pipeline
+
+    .EXAMPLE
+        Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKeySecureString (Read-Host -AsSecureString)
+
+        Stores an existing SecureString object as the secret key
 
     .NOTES
         N/A
@@ -47,51 +59,44 @@ function Add-DattoRMMAPIKey {
     [CmdletBinding(DefaultParameterSetName = 'AsPlainText')]
     [Alias('Set-DattoRMMAPIKey')]
     Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
+        [Parameter(Mandatory = $true, Position = 0)]
         [ValidateNotNullOrEmpty()]
         [string]$ApiKey,
 
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ParameterSetName = 'AsPlainText')]
+        [Parameter(Mandatory = $false, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'AsPlainText')]
         [AllowEmptyString()]
         [string]$ApiSecretKey,
 
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ParameterSetName = 'SecureString')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'AsSecureString')]
         [ValidateNotNullOrEmpty()]
-        [securestring]$ApiKeySecureString
+        [Alias('ApiKeySecureString')]
+        [securestring]$ApiSecretKeySecureString
     )
 
     begin {}
 
-    process{
+    process {
 
         switch ($PSCmdlet.ParameterSetName) {
 
-            'AsPlainText' {
-
+            'AsPlainText'       {
                 if ($ApiSecretKey) {
                     $SecureString = ConvertTo-SecureString $ApiSecretKey -AsPlainText -Force
-
-                    Set-Variable -Name "DattoRMMModuleApiKey"       -Value $ApiKey -Option ReadOnly -Scope Global -Force
-                    Set-Variable -Name "DattoRMMModuleApiSecretKey" -Value $SecureString -Option ReadOnly -Scope Global -Force
                 }
                 else {
-                    Write-Output "Please enter your API key:"
-                    $SecureString = Read-Host -AsSecureString
-
-                    Set-Variable -Name "DattoRMMModuleApiKey"       -Value $ApiKey -Option ReadOnly -Scope Global -Force
-                    Set-Variable -Name "DattoRMMModuleApiSecretKey" -Value $SecureString -Option ReadOnly -Scope Global -Force
+                    $SecureString = Read-Host -Prompt 'Please enter your API secret key' -AsSecureString
                 }
-
             }
 
-            'SecureString' {
-
-                Set-Variable -Name "DattoRMMModuleApiKey"       -Value $ApiKey -Option ReadOnly -Scope Global -Force
-                Set-Variable -Name "DattoRMMModuleApiSecretKey" -Value $ApiKeySecureString -Option ReadOnly -Scope Global -Force
-
-            }
+            'AsSecureString'    { $SecureString = $ApiSecretKeySecureString }
 
         }
+
+        Set-Variable -Name 'DattoRMMModuleApiKey'           -Value $ApiKey          -Option ReadOnly -Scope Global -Force
+        Set-Variable -Name 'DattoRMMModuleApiSecretKey'     -Value $SecureString    -Option ReadOnly -Scope Global -Force
+
+        # A token of other keys must not be used
+        Remove-Variable -Name 'DattoRMMModuleAccessToken' -Scope Global -Force -ErrorAction SilentlyContinue
 
     }
 

@@ -1,49 +1,46 @@
-function Get-DattoRMMAuditPrinter {
+function Get-DattoRMMAuditPrint {
 <#
     .SYNOPSIS
-        Gets audit data of the printer identified with the given device Uid
+        Fetches audit data of the printer identified the given device Uid
 
     .DESCRIPTION
-        The Get-DattoRMMAuditPrinter cmdlet gets audit data of the
-        printer identified the given device Uid
+        The Get-DattoRMMAuditPrint cmdlet invokes the GET method of the /v2/audit/printer/{deviceUid} endpoint (Fetches audit data of the printer identified the given device Uid)
 
-        The device class must be of type "printer"
+        The device class must be of type "printer".
 
-    .PARAMETER DeviceUID
-        Return a device with the specific device uid
+    .PARAMETER DeviceUid
+        The UID of the device
 
-    .EXAMPLE
-        Get-DattoRMMAuditPrinter
-
-        Prompts for a specific device uid to get audit data from
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMAuditPrinter -DeviceUID '123456789'
+        Get-DattoRMMAuditPrint -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Returns audit data from the specific device uid
+        Returns the result of the /v2/audit/printer/{deviceUid} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/audit/printer/{deviceUid}
 
     .LINK
-        https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditPrinter.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
+        https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditPrint.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID
+        [string]$DeviceUid,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -51,12 +48,19 @@ function Get-DattoRMMAuditPrinter {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/audit/printer/$DeviceUID"
+        $ResourceUri = "/v2/audit/printer/$([System.Uri]::EscapeDataString($DeviceUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

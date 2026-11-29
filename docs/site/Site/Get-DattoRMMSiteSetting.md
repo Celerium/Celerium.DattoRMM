@@ -1,74 +1,113 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Site
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteSetting.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteSetting.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMSiteSetting
 ---
 
 # Get-DattoRMMSiteSetting
 
 ## SYNOPSIS
-Gets settings of the site identified by the given site Uid
+
+Fetches settings of the site identified by the given site Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMSiteSetting [-SiteUID] <String> [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMSiteSetting [-SiteUid] <string> [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMSiteSetting cmdlet gets settings of the site
-identified by the given site Uid
+
+The Get-DattoRMMSiteSetting cmdlet invokes the GET method of the /v2/site/{siteUid}/settings endpoint (Fetches settings of the site identified by the given site Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMSiteSetting
+Get-DattoRMMSiteSetting -SiteUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a site Uid and gets data of the site
-
-### EXAMPLE 2
-```powershell
-Get-DattoRMMSiteSetting -SiteUID '123456789'
-```
-
-Gets data for the specific site Id
+Returns the result of the /v2/site/{siteUid}/settings endpoint
 
 ## PARAMETERS
 
-### -SiteUID
-Gets data of a specific site identified by the given site Uid
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -SiteUid
+
+The UID of the site
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/site/{siteUid}/settings
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteSetting.html](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteSetting.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteSetting.html)

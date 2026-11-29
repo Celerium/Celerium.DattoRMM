@@ -1,15 +1,19 @@
 function Get-DattoRMMAccessToken {
 <#
     .SYNOPSIS
-        Gets the stored JWT access token
+        Gets the cached Datto RMM access token
 
     .DESCRIPTION
-        The Get-DattoRMMAccessToken cmdlet gets the stored JWT access token
+        The Get-DattoRMMAccessToken cmdlet gets the cached OAuth access token from the
+        DattoRMMModuleAccessToken global variable
+
+        The token is requested automatically by the first API call, use Request-DattoRMMAccessToken
+        to request a token manually
 
     .EXAMPLE
         Get-DattoRMMAccessToken
 
-        Gets the stored JWT access token
+        Returns the cached access token & the time (UTC) it expires
 
     .NOTES
         N/A
@@ -23,12 +27,10 @@ function Get-DattoRMMAccessToken {
 
     begin {}
 
-    process{
+    process {
 
-        switch ([bool]$DattoRMMModuleAccessToken.access_token) {
-            $true   { $DattoRMMModuleAccessToken }
-            $false  { Write-Warning "The DattoRMM access token is not set. Run Request-DattoRMMAccessToken to set the access token" }
-        }
+        if ([bool]$DattoRMMModuleAccessToken.access_token) { $DattoRMMModuleAccessToken }
+        else { Write-Warning "The Datto RMM access token is not set. The token is requested by the first API call or with Request-DattoRMMAccessToken" }
 
     }
 

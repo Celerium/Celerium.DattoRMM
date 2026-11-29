@@ -1,3 +1,15 @@
+# =============================================================================================
+# LEGACY 1.x EXAMPLE - THIS SCRIPT WRITES TO DATTO RMM
+#
+# It creates, updates, & (with -RemoveExamples) deletes account variables named ExampleAccountVariable-#
+# with New-DattoRMMAccountVariable, Set-DattoRMMAccountVariable, & Remove-DattoRMMAccountVariable.
+# Only run it against a test account.
+#
+# It was written for the 1.x versions of the module, which returned { pageDetails, data } objects
+# (the .data property). Version 2.0.0 returns the data directly, use -Raw for the full response.
+# It is kept for reference only & is excluded from the automated write-safety tests.
+# The read-only 2.0.0 version is ..\Invoke-ExampleDattoRMMAccount.ps1
+# =============================================================================================
 <#
     .SYNOPSIS
         Populates example data using the Celerium.DattoRMM module

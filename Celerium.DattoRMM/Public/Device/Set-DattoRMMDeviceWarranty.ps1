@@ -4,72 +4,65 @@ function Set-DattoRMMDeviceWarranty {
         Sets the warranty of a device identified by the given device Uid
 
     .DESCRIPTION
-        The Set-DattoRMMDeviceWarranty cmdlet sets the warranty of a device
-        identified by the given device Uid
+        The Set-DattoRMMDeviceWarranty cmdlet invokes the POST method of the /v2/device/{deviceUid}/warranty endpoint (Sets the warranty of a device identified by the given device Uid)
 
-        The warrantyDate field should be a ISO 8601 string with this format: yyyy-mm-dd
-        The warranty date can also be set to null
+        The warrantyDate field should be a ISO 8601 string with this format: yyyy-mm-dd. The warranty date can also be set to null.
 
-    .PARAMETER DeviceUID
-        The UID of the device to create the quick job on
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER DeviceUid
+        The UID of the device
 
     .PARAMETER WarrantyDate
-        The new warranty date that can also be set to null
-
-        The warrantyDate field should be a ISO 8601 string with this format: yyyy-mm-dd
+        The warranty expiration date in the format yyyy-MM-dd, an empty value removes the warranty date
 
     .PARAMETER Data
-        JSON body
+        Defines the whole request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-DattoRMMRequest function
+        Used instead of the other body parameters
 
-    .EXAMPLE
-        Set-DattoRMMDeviceWarranty -DeviceUID 12345 -WarrantyDate '2025-01-01'
-
-        Sets the warranty of a device identified by the given device Uid
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoRMMDeviceWarranty -DeviceUID 12345 -WarrantyDate $null
+        Set-DattoRMMDeviceWarranty -DeviceUid '00000000-0000-0000-0000-000000000000' -WhatIf
 
-        Sets the warranty of a device identified by the given device Uid
+        Shows the POST request to the /v2/device/{deviceUid}/warranty endpoint without sending it
 
     .EXAMPLE
-        Set-DattoRMMDeviceWarranty -DeviceUID 12345 -Data $JsonBody
+        Set-DattoRMMDeviceWarranty -DeviceUid '00000000-0000-0000-0000-000000000000' -Data $Body -WhatIf
 
-        Creates a quick job on the device with the structured JSON object
+        Shows the POST request with the request body defined in $Body without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/device/{deviceUid}/warranty
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Device/Set-DattoRMMDeviceWarranty.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'UpdateData', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Parameters', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'Update' )]
-        [AllowNull()]
-        [Nullable[datetime]]$WarrantyDate,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [string]$WarrantyDate,
 
-        [Parameter( Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'UpdateData' )]
-        $Data
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Data')]
+        [object]$Data,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $ParameterData      = $FunctionName + '_Data' -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -77,26 +70,28 @@ function Set-DattoRMMDeviceWarranty {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/device/$DeviceUID/warranty"
+        $HasData = $false
+        $RequestData = @{}
 
-        #Region     [ Data Construction ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Update') {
-
-            $Data = [PSCustomObject]@{
-                warrantyDate = if($WarrantyDate){$WarrantyDate.ToString('yyyy-MM-dd')}else{$null}
-            }
-
+        $ResourceUri = "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/warranty"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'WarrantyDate', 'Data'
+        if ($PSCmdlet.ParameterSetName -eq 'Data') { $HasData = $true; $RequestData = $Data }
+        else {
+            if ($PSBoundParameters.ContainsKey('WarrantyDate')) { $HasData = $true; $RequestData['warrantyDate'] = $WarrantyDate }
         }
 
-        #EndRegion  [ Data Construction ]
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $ParameterData -Value $Data -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

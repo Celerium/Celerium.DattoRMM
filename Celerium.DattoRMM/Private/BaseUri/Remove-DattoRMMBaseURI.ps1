@@ -1,16 +1,16 @@
 function Remove-DattoRMMBaseURI {
 <#
     .SYNOPSIS
-        Removes the DattoRMM base URI global variable
+        Removes the Datto RMM base URI global variable
 
     .DESCRIPTION
-        The Remove-DattoRMMBaseURI cmdlet removes the DattoRMM base URI from
-        the global variable
+        The Remove-DattoRMMBaseURI cmdlet removes the Datto RMM base URI, the API path,
+        & the cached access token from the global variables
 
     .EXAMPLE
         Remove-DattoRMMBaseURI
 
-        Removes the DattoRMM base URI value from the global variable
+        Removes the Datto RMM base URI value from the global variable
 
     .NOTES
         N/A
@@ -30,11 +30,12 @@ function Remove-DattoRMMBaseURI {
 
             $true   {
                 if ($PSCmdlet.ShouldProcess('DattoRMMModuleBaseUri')) {
-                    Remove-Variable -Name "DattoRMMModuleBaseUri" -Scope Global -Force
-                    Remove-Variable -Name "DattoRMMModuleBaseApiUri" -Scope Global -Force
+                    Remove-Variable -Name 'DattoRMMModuleBaseUri' -Scope Global -Force
+                    Remove-Variable -Name 'DattoRMMModuleBaseApiUri' -Scope Global -Force -ErrorAction SilentlyContinue
+                    Remove-Variable -Name 'DattoRMMModuleAccessToken' -Scope Global -Force -ErrorAction SilentlyContinue
                 }
             }
-            $false  { Write-Warning "The DattoRMM base URI variable is not set. Nothing to remove" }
+            $false  { Write-Warning "The Datto RMM base URI variable is not set. Nothing to remove" }
 
         }
 
