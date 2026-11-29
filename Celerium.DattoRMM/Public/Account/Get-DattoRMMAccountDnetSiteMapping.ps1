@@ -1,65 +1,66 @@
 function Get-DattoRMMAccountDnetSiteMapping {
 <#
     .SYNOPSIS
-        Get the sites records with its mapped dnet network id for
-        the authenticated user's account
+        Fetches the sites records with its mapped dnet network id for the authenticated user's account
 
     .DESCRIPTION
-        The Get-DattoRMMAccountDnetSiteMapping cmdlet gets the sites records
-        with its mapped dnet network id for the authenticated user's account
+        The Get-DattoRMMAccountDnetSiteMapping cmdlet invokes the GET method of the /v2/account/dnet-site-mappings endpoint (Fetches the sites records with its mapped dnet network id for the authenticated user's account)
 
     .PARAMETER Page
-        Return items starting from the defined page number
+        Defines the page number to return, the first page is page 0
 
     .PARAMETER Max
-        Return the first N items
-
-        Allowed Value: 1-250
+        Defines the number of items to return with each page, by default the maximum page size of the account is used
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        Highly recommended to only use with filters to reduce API errors\timeouts
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
         Get-DattoRMMAccountDnetSiteMapping
 
-        Gets the first 250 account Dnet Site Mappings
+        Returns the result of the /v2/account/dnet-site-mappings endpoint
 
     .EXAMPLE
-        Get-DattoRMMAccountDnetSiteMapping -Page 2 -Max 5
+        Get-DattoRMMAccountDnetSiteMapping -Page 1 -Max 10
 
-        Get the first defined number of items from the define page
+        Returns the second page (pages start at 0) of 10 items from the /v2/account/dnet-site-mappings endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAccountDnetSiteMapping -AllResults
+
+        Returns every item from the /v2/account/dnet-site-mappings endpoint by requesting every page of the results
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/account/dnet-site-mappings
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Account/Get-DattoRMMAccountDnetSiteMapping.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $false )]
-        [ValidateRange(0, [int]::MaxValue)]
-        [int]$Page,
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter( Mandatory = $false)]
-        [ValidateRange(1, 250)]
-        [int]$Max = 250,
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Max,
 
-        [Parameter( Mandatory = $false )]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -67,23 +68,20 @@ function Get-DattoRMMAccountDnetSiteMapping {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/account/dnet-site-mappings"
+        $ResourceUri = "/v2/account/dnet-site-mappings"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($Page)  { $UriParameters['page']    = $Page }
-            if ($Max)   { $UriParameters['max']     = $Max }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

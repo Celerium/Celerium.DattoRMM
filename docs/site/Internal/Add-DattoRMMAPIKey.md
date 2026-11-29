@@ -1,121 +1,178 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Internal/Add-DattoRMMAPIKey.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Internal/Add-DattoRMMAPIKey.html
-parent: POST
-schema: 2.0.0
+parent: PUT
+PlatyPS schema version: 2024-05-01
 title: Add-DattoRMMAPIKey
 ---
 
 # Add-DattoRMMAPIKey
 
 ## SYNOPSIS
-Sets your API key used to authenticate all API calls
+
+Sets the API key & secret key used to authenticate all API calls
 
 ## SYNTAX
 
 ### AsPlainText (Default)
-```powershell
-Add-DattoRMMAPIKey -ApiKey <String> [-ApiSecretKey <String>] [<CommonParameters>]
+
+```
+Add-DattoRMMAPIKey [-ApiKey] <string> [[-ApiSecretKey] <string>]
 ```
 
-### SecureString
-```powershell
-Add-DattoRMMAPIKey -ApiKey <String> [-ApiKeySecureString <SecureString>] [<CommonParameters>]
+### AsSecureString
+
 ```
+Add-DattoRMMAPIKey [-ApiKey] <string> -ApiSecretKeySecureString <securestring>
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - Set-DattoRMMAPIKey
 
 ## DESCRIPTION
-The Add-DattoRMMAPIKey cmdlet sets your API key which is used to
-authenticate all API calls made to DattoRMM
 
-DattoRMM API keys can be generated via the DattoRMM web interface
-    Setup \> Users \> {user} \> API
+The Add-DattoRMMAPIKey cmdlet sets the API key & secret key which are used to request the
+OAuth access token that authenticates all API calls made to the Datto RMM API
+
+The API key is stored in memory as plain text & the secret key is stored in memory
+as a SecureString
+
+Datto RMM API keys are created for an API user in the Datto RMM web portal
+    Setup > Users > (user) > API Keys
+
+Any cached access token is removed so that the next API call requests a new access
+token with the new keys
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Add-DattoRMMAPIKey -ApiKey '12345'
 ```
 
-Prompts to enter in the API secret key which will be stored as a SecureString
+Uses '12345' as the API key & prompts to enter in the secret key which
+will be stored as a SecureString
 
 ### EXAMPLE 2
+
 ```powershell
-Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKey '12345'
+Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKey '123456789'
 ```
 
-Converts the string to a SecureString and stores it in the global variable
+Converts the secret key to a SecureString and stores both keys in global variables
 
 ### EXAMPLE 3
-```
-'Celerium@Celerium.org' | Add-DattoRMMAPIKey -ApiKey '12345'
+
+```powershell
+'123456789' | Add-DattoRMMAPIKey -ApiKey '12345'
 ```
 
-Converts the string to a SecureString and stores it in the global variable
+The secret key is passed in from the pipeline
+
+### EXAMPLE 4
+
+```powershell
+Add-DattoRMMAPIKey -ApiKey '12345' -ApiSecretKeySecureString (Read-Host -AsSecureString)
+```
+
+Stores an existing SecureString object as the secret key
 
 ## PARAMETERS
 
 ### -ApiKey
-Plain text API key
+
+Defines your API key
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -ApiSecretKey
-Plain text API secret key
 
-If not defined the cmdlet will prompt you to enter the API secret key which
-will be stored as a SecureString
+Defines your API secret key as plain text
+
+If neither ApiSecretKey nor ApiSecretKeySecureString is defined the cmdlet will prompt
+you to enter the secret key which will be stored as a SecureString
 
 ```yaml
-Type: String
-Parameter Sets: AsPlainText
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: AsPlainText
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ApiKeySecureString
-Input a SecureString object containing the API key
+### -ApiSecretKeySecureString
+
+Input a SecureString object containing the API secret key
 
 ```yaml
-Type: SecureString
-Parameter Sets: SecureString
+Type: System.Security.SecureString
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+- ApiKeySecureString
+ParameterSets:
+- Name: AsSecureString
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Internal/Add-DattoRMMAPIKey.html](https://celerium.github.io/Celerium.DattoRMM/site/Internal/Add-DattoRMMAPIKey.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Internal/Add-DattoRMMAPIKey.html)

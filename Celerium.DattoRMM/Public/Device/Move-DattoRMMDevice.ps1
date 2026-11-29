@@ -4,47 +4,49 @@ function Move-DattoRMMDevice {
         Moves a device from one site to another site
 
     .DESCRIPTION
-        The Move-DattoRMMDevice cmdlet moves a device from
-        one site to another site
+        The Move-DattoRMMDevice cmdlet invokes the PUT method of the /v2/device/{deviceUid}/site/{siteUid} endpoint (Moves a device from one site to another site)
 
-    .PARAMETER DeviceUID
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER DeviceUid
         The UID of the device to move to a different site
 
-    .PARAMETER SiteUID
+    .PARAMETER SiteUid
         The UID of the target site
 
-    .EXAMPLE
-        Move-DattoRMMDevice -DeviceUID 12345 -SiteUID 6789
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
-        Moves a device from one site to another site
+    .EXAMPLE
+        Move-DattoRMMDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -SiteUid '00000000-0000-0000-0000-000000000000' -WhatIf
+
+        Shows the PUT request to the /v2/device/{deviceUid}/site/{siteUid} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PUT /v2/device/{deviceUid}/site/{siteUid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Device/Move-DattoRMMDevice.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Update', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $true )]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID
+        [string]$SiteUid,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -52,13 +54,20 @@ function Move-DattoRMMDevice {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/device/$DeviceUID/site/$SiteUID"
+        $ResourceUri = "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/site/$([System.Uri]::EscapeDataString($SiteUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'SiteUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'PUT'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method PUT -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PUT)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

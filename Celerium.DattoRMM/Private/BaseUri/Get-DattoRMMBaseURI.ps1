@@ -1,19 +1,24 @@
 function Get-DattoRMMBaseURI {
 <#
     .SYNOPSIS
-        Shows the DattoRMM base URI
+        Shows the Datto RMM base URI
 
     .DESCRIPTION
-        The Get-DattoRMMBaseURI cmdlet shows the DattoRMM base URI from
+        The Get-DattoRMMBaseURI cmdlet shows the Datto RMM base URI from
         the global variable
 
     .PARAMETER AndApiUri
-        Also include the default Api version uri
+        Also include the API path (/api)
 
     .EXAMPLE
         Get-DattoRMMBaseURI
 
-        Shows the DattoRMM base URI value defined in the global variable
+        Shows the Datto RMM base URI value defined in the global variable
+
+    .EXAMPLE
+        Get-DattoRMMBaseURI -AndApiUri
+
+        Shows the Datto RMM base URI value with the API path defined in the global variable
 
     .NOTES
         N/A
@@ -32,13 +37,11 @@ function Get-DattoRMMBaseURI {
 
     process {
 
-        switch ([bool]$DattoRMMModuleBaseUri) {
-            $true   {
-                if ($AndApiUri) { $DattoRMMModuleBaseUri + $DattoRMMModuleBaseApiUri }
-                else { $DattoRMMModuleBaseUri }
-            }
-            $false  { Write-Warning "The DattoRMM base URI is not set. Run Add-DattoRMMBaseURI to set the base URI." }
+        if ([bool]$DattoRMMModuleBaseUri) {
+            if ($AndApiUri) { $DattoRMMModuleBaseUri + $DattoRMMModuleBaseApiUri }
+            else { $DattoRMMModuleBaseUri }
         }
+        else { Write-Warning "The Datto RMM base URI is not set. Run Add-DattoRMMBaseURI to set the base URI." }
 
     }
 

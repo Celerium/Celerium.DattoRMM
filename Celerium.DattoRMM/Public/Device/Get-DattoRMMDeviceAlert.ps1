@@ -1,90 +1,120 @@
 function Get-DattoRMMDeviceAlert {
 <#
     .SYNOPSIS
-        Gets the alerts of the device identified by the given device Uid
+        Fetches the open alerts of the device identified by the given device Uid / Fetches the resolved alerts of the device identified by the given device Uid
 
     .DESCRIPTION
-        The Get-DattoRMMDeviceAlert cmdlet gets the alerts of the device
-        identified by the given device Uid
+        -AlertType Open - The Get-DattoRMMDeviceAlert cmdlet invokes the GET method of the /v2/device/{deviceUid}/alerts/open endpoint (Fetches the open alerts of the device identified by the given device Uid)
 
-    .PARAMETER AlertType
-        Gets data of the specific alert type
+        If the muted parameter is not provided, both muted and umuted alerts will be queried.
 
-        Allowed values:
-            'All'
-            'Resolved'
-            'Open'
+        -AlertType Resolved - The Get-DattoRMMDeviceAlert cmdlet invokes the GET method of the /v2/device/{deviceUid}/alerts/resolved endpoint (Fetches the resolved alerts of the device identified by the given device Uid)
 
-    .PARAMETER DeviceUID
-        Gets data of the alert identified by the given device Id
+        If the muted parameter is not provided, both muted and umuted alerts will be queried.
 
-    .PARAMETER Muted
-        Gets data of muted alerts
+    .PARAMETER DeviceUid
+        The UID of the device
 
     .PARAMETER Page
-        Return items starting from the defined page number
+        Defines the page number to return, the first page is page 0
 
     .PARAMETER Max
-        Return the first N items
+        Defines the number of items to return with each page, by default the maximum page size of the account is used
 
-        Allowed Value: 1-250
+    .PARAMETER Muted
+        Returns only the muted alerts (Datto RMM no longer supports muting alerts since the 8.9.0 release)
+
+    .PARAMETER AlertType
+        Defines which alerts are returned
+
+        Open = GET /v2/device/{deviceUid}/alerts/open
+        Resolved = GET /v2/device/{deviceUid}/alerts/resolved
+        All = every endpoint above, the results are returned one after the other
+
+        Default value: Open
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        Highly recommended to only use with filters to reduce API errors\timeouts
-
-    .EXAMPLE
-        Get-DattoRMMDeviceAlert -DeviceUID '123456789'
-
-        Gets open alert data for the specific device Uid
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMDeviceAlert -DeviceUID '123456789' -AlertType Open -Page 2 -Max 5
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Gets the first defined number of open alerts from the defined page for the specific device Uid
+        Returns the result of the /v2/device/{deviceUid}/alerts/open endpoint
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
+
+        Returns the second page (pages start at 0) of 10 items from the /v2/device/{deviceUid}/alerts/open endpoint
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -AllResults
+
+        Returns every item from the /v2/device/{deviceUid}/alerts/open endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved
+
+        Returns the result of the /v2/device/{deviceUid}/alerts/resolved endpoint
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved -Page 1 -Max 10
+
+        Returns the second page (pages start at 0) of 10 items from the /v2/device/{deviceUid}/alerts/resolved endpoint
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved -AllResults
+
+        Returns every item from the /v2/device/{deviceUid}/alerts/resolved endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoRMMDeviceAlert -DeviceUid '00000000-0000-0000-0000-000000000000' -AlertType All
+
+        Returns the results of every endpoint of the function, one after the other
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/device/{deviceUid}/alerts/open
+        Endpoint : GET /v2/device/{deviceUid}/alerts/resolved
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDeviceAlert.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $false )]
-        [ValidateSet('All','Resolved','Open')]
-        [string]$AlertType = 'Open',
-
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $false )]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, [int64]::MaxValue)]
+        [int64]$Page,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Max,
+
+        [Parameter(Mandatory = $false)]
         [switch]$Muted,
 
-        [Parameter( Mandatory = $false )]
-        [ValidateRange(0, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('All', 'Open', 'Resolved')]
+        [string]$AlertType = 'Open',
 
-        [Parameter( Mandatory = $false)]
-        [ValidateRange(1, 250)]
-        [int]$Max = 250,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
 
-        [Parameter( Mandatory = $false )]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -92,52 +122,27 @@ function Get-DattoRMMDeviceAlert {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($AlertType) {
-            'All'       { $ResourceUri = @("/device/$DeviceUID/alerts/resolved","/device/$DeviceUID/alerts/open") }
-            'Resolved'  { $ResourceUri = "/device/$DeviceUID/alerts/resolved" }
-            'Open'      { $ResourceUri = "/device/$DeviceUID/alerts/open" }
+        $ResourceUris = switch ($AlertType) {
+            'All' { "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/alerts/open", "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/alerts/resolved" }
+            'Open' { "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/alerts/open" }
+            'Resolved' { "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/alerts/resolved" }
         }
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'AlertType'
 
-        $UriParameters = @{}
+        foreach ($ResourceUri in $ResourceUris) {
 
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($Page)  { $UriParameters['page']    = $Page }
-            if ($Max)   { $UriParameters['max']     = $Max }
-            if ($Muted) { $UriParameters['muted']   = $Muted }
-        }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($AlertType -eq 'All') {
-
-            $ReturnData = [System.Collections.Generic.List[object]]::new()
-            foreach ($Uri in $ResourceUri) {
-
-                $Data = Invoke-DattoRMMRequest -Method GET -ResourceURI $Uri -UriFilter $UriParameters -AllResults:$AllResults
-                foreach ($Item in $data.data) {
-                    $ReturnData.Add($Item) > $null
-                }
-
+            $InvokeParams = @{
+                Method      = 'GET'
+                ResourceURI = $ResourceUri
+                UriFilter   = $UriParameters
+                AllResults  = $AllResults
+                Raw         = $Raw
             }
 
-            return [PSCustomObject]@{
-                pageDetails = [PSCustomObject]@{
-                                'count'         = ($ReturnData | Measure-Object).Count
-                                'totalCount'    = $null
-                                'prevPageUrl'   = $null
-                                'nextPageUrl'   = $null
-                            }
-                data        = $ReturnData
-            }
+            Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        }
-        else{
-            return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+            Invoke-DattoRMMRequest @InvokeParams
+
         }
 
     }

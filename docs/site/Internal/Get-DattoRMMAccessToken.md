@@ -1,49 +1,70 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Internal/Get-DattoRMMAccessToken.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Internal/Get-DattoRMMAccessToken.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMAccessToken
 ---
 
 # Get-DattoRMMAccessToken
 
 ## SYNOPSIS
-Gets the stored JWT access token
+
+Gets the cached Datto RMM access token
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMAccessToken [<CommonParameters>]
+### Index (Default)
+
+```
+Get-DattoRMMAccessToken
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMAccessToken cmdlet gets the stored JWT access token
+
+The Get-DattoRMMAccessToken cmdlet gets the cached OAuth access token from the
+DattoRMMModuleAccessToken global variable
+
+The token is requested automatically by the first API call, use Request-DattoRMMAccessToken
+to request a token manually
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoRMMAccessToken
 ```
 
-Gets the stored JWT access token
+Returns the cached access token & the time (UTC) it expires
 
 ## PARAMETERS
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Internal/Get-DattoRMMAccessToken.html](https://celerium.github.io/Celerium.DattoRMM/site/Internal/Get-DattoRMMAccessToken.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Internal/Get-DattoRMMAccessToken.html)

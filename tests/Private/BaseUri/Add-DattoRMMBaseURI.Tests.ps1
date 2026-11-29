@@ -1,192 +1,164 @@
 <#
-    .SYNOPSIS
-        Pester tests for the Celerium.DattoRMM baseURI functions
+.NOTES
+    Copyright 1990-2027 Celerium
 
-    .DESCRIPTION
-        Pester tests for the Celerium.DattoRMM baseURI functions
+    NAME: Add-DattoRMMBaseURI.Tests.ps1
+    Type: PowerShell
 
-    .PARAMETER moduleName
-        The name of the local module to import
+.SYNOPSIS
+    Pester tests for the Add-DattoRMMBaseURI, Get-DattoRMMBaseURI, & Remove-DattoRMMBaseURI functions
 
-    .PARAMETER Version
-        The version of the local module to import
+.PARAMETER ModuleName
+    The name of the local module to import
 
-    .PARAMETER buildTarget
-        Which version of the module to run tests against
+.PARAMETER Version
+    The version of the local module to import
 
-        Allowed values:
-            'built', 'notBuilt'
+.PARAMETER BuildTarget
+    Which version of the module to run tests against
 
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\baseUri\Get-DattoRMMBaseURI.Tests.ps1
+    Allowed values:
+        'built', 'notBuilt'
 
-        Runs a pester test and outputs simple results
-
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\baseUri\Get-DattoRMMBaseURI.Tests.ps1 -Output Detailed
-
-        Runs a pester test and outputs detailed results
-
-    .INPUTS
-        N/A
-
-    .OUTPUTS
-        N/A
-
-    .NOTES
-        N/A
-
-    .LINK
-        https://celerium.org
+.LINK
+    https://celerium.org
 
 #>
 
-<############################################################################################
-                                        Code
-############################################################################################>
 #Requires -Version 5.1
-#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='5.6.1' }
+#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='6.0.0' }
 
-#Region     [ Parameters ]
-
-#Available in Discovery & Run
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $false)]
     [ValidateNotNullOrEmpty()]
-    [string]$moduleName = 'Celerium.DattoRMM',
+    [string]$ModuleName = 'Celerium.DattoRMM',
 
     [Parameter(Mandatory=$true)]
     [ValidateNotNullOrEmpty()]
-    [string]$version,
+    [string]$Version,
 
     [Parameter(Mandatory=$true)]
     [ValidateSet('built','notBuilt')]
-    [string]$buildTarget
+    [string]$BuildTarget
 )
 
-#EndRegion  [ Parameters ]
+BeforeAll {
+    $TestsPath = $PSScriptRoot
+    while ($TestsPath -and -not (Test-Path -Path (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1'))) { $TestsPath = Split-Path -Path $TestsPath -Parent }
+    . (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1')
 
-#Region     [ Prerequisites ]
-
-#Available inside It but NOT Describe or Context
-    BeforeAll {
-
-        if ($IsWindows -or $PSEdition -eq 'Desktop') {
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('\tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
-        else{
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('/tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
-
-        switch ($buildTarget) {
-            'built'     { $modulePath = Join-Path -Path $rootPath -ChildPath "\build\$moduleName\$version" }
-            'notBuilt'  { $modulePath = Join-Path -Path $rootPath -ChildPath "$moduleName" }
-        }
-
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
-        }
-
-        $modulePsd1 = Join-Path -Path $modulePath -ChildPath "$moduleName.psd1"
-
-        Import-Module -Name $modulePsd1 -ErrorAction Stop -ErrorVariable moduleError *> $null
-
-        if ($moduleError) {
-            $moduleError
-            exit 1
-        }
-
-    }
-
-    AfterAll{
-
-        Remove-DattoRMMAPIKey -WarningAction SilentlyContinue
-
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
-        }
-
-    }
-
-#Available in Describe and Context but NOT It
-#Can be used in [ It ] with [ -TestCases @{ VariableName = $VariableName } ]
-    BeforeDiscovery{
-
-        $pester_TestName = (Get-Item -Path $PSCommandPath).Name
-        $commandName = $pester_TestName -replace '.Tests.ps1',''
-
-    }
-
-#EndRegion  [ Prerequisites ]
-
-
-Describe "Testing [ $commandName ] functions with [ $pester_TestName ]" -Tag @('baseUri') {
-
-Context "[ $commandName ] testing functions" {
-
-    It "[ $commandName ] should have an alias of [ Set-DattoRMMBaseURI ]" {
-        Get-Alias -Name Set-DattoRMMBaseURI | Should -BeTrue
-    }
-
-    It "Should accept a value from the pipeline" {
-        'https://celerium.org' | Add-DattoRMMBaseURI
-        Get-DattoRMMBaseURI | Should -Be 'https://celerium.org'
-    }
-
-    It "With parameter -BaseUri <value> should return what was inputted" {
-        Add-DattoRMMBaseURI -BaseUri 'https://celerium.org'
-        Get-DattoRMMBaseURI | Should -Be 'https://celerium.org'
-    }
-
-    It "With parameter -DataCenter Concord should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Concord
-        Get-DattoRMMBaseURI | Should -Be 'https://concord-api.centrastage.net'
-    }
-
-    It "With parameter -DataCenter Merlot should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Merlot
-        Get-DattoRMMBaseURI | Should -Be 'https://merlot-api.centrastage.net'
-    }
-
-    It "With parameter -DataCenter Pinotage should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Pinotage
-        Get-DattoRMMBaseURI | Should -Be 'https://pinotage-api.centrastage.net'
-    }
-
-    It "With parameter -DataCenter Syrah should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Syrah
-        Get-DattoRMMBaseURI | Should -Be 'https://syrah-api.centrastage.net'
-    }
-
-    It "With parameter -DataCenter Vidal should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Vidal
-        Get-DattoRMMBaseURI | Should -Be 'https://vidal-api.centrastage.net'
-    }
-
-    It "With parameter -DataCenter Zinfandel should return the default URI" {
-        Add-DattoRMMBaseURI -DataCenter Zinfandel
-        Get-DattoRMMBaseURI | Should -Be 'https://zinfandel-api.centrastage.net'
-    }
-
-    It "With invalid parameter value -DataCenter Space should return an error" {
-        Remove-DattoRMMBaseURI
-        {Add-DattoRMMBaseURI -DataCenter Space} | Should -Throw
-    }
-
-    It "The default URI should NOT contain a trailing forward slash" {
-        Add-DattoRMMBaseURI -DataCenter Zinfandel
-
-        $URI = Get-DattoRMMBaseURI
-        ($URI[$URI.Length-1] -eq "/") | Should -BeFalse
-    }
-
-    It "A custom URI should NOT contain a trailing forward slash" {
-        Add-DattoRMMBaseURI -BaseUri 'https://celerium.org/'
-
-        $URI = Get-DattoRMMBaseURI
-        ($URI[$URI.Length-1] -eq "/") | Should -BeFalse
-    }
+    Import-TestModule -ModuleName $ModuleName -Version $Version -BuildTarget $BuildTarget
 }
+
+AfterAll {
+    Remove-TestModule -ModuleName $ModuleName
+}
+
+BeforeDiscovery {
+    $PesterTestName = (Get-Item -Path $PSCommandPath).Name
+    $CommandName = $PesterTestName -replace '.Tests.ps1',''
+}
+
+Describe "Testing the base uri functions with [ $PesterTestName ]" -Tag @('baseUri') {
+
+    BeforeEach {
+        Remove-DattoRMMBaseURI -WarningAction SilentlyContinue
+    }
+
+    Context "[ Add-DattoRMMBaseURI ] testing function" {
+
+        It "Should have an alias of [ Set-DattoRMMBaseURI ]" {
+            Get-Alias -Name Set-DattoRMMBaseURI | Should -Not -BeNullOrEmpty
+        }
+
+        It "Uses the API uri of the <_> platform" -ForEach 'Pinotage', 'Merlot', 'Concord', 'Vidal', 'Zinfandel', 'Syrah' {
+            Add-DattoRMMBaseURI -DataCenter $_
+            Get-DattoRMMBaseURI | Should -BeExactly "https://$($_.ToLowerInvariant())-api.centrastage.net"
+            Get-DattoRMMBaseURI -AndApiUri | Should -BeExactly "https://$($_.ToLowerInvariant())-api.centrastage.net/api"
+        }
+
+        It "Keeps the 1.x -Platform parameter name as an alias" {
+            Add-DattoRMMBaseURI -Platform Merlot
+            Get-DattoRMMBaseURI | Should -Be 'https://merlot-api.centrastage.net'
+        }
+
+        It "Converts the web portal url to the API url" {
+            Add-DattoRMMBaseURI -BaseURI 'https://zinfandel.rmm.datto.com/'
+            Get-DattoRMMBaseURI | Should -Be 'https://zinfandel-api.centrastage.net'
+        }
+
+        It "Removes the API version of the 1.x API path (/api/v2)" {
+            Add-DattoRMMBaseURI -BaseURI 'https://zinfandel-api.centrastage.net' -BaseApiUri '/api/v2'
+            Get-DattoRMMBaseURI -AndApiUri | Should -Be 'https://zinfandel-api.centrastage.net/api'
+        }
+
+        It "Removes a cached access token" {
+            Set-Variable -Name DattoRMMModuleAccessToken -Value ([PSCustomObject]@{ access_token = 'old' }) -Scope Global -Force
+            Add-DattoRMMBaseURI -DataCenter Zinfandel
+            Get-Variable -Name DattoRMMModuleAccessToken -Scope Global -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+        }
+
+        It "Sets the base uri" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org'
+            Get-DattoRMMBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Should accept a value from the pipeline" {
+            'https://api.example.org' | Add-DattoRMMBaseURI
+            Get-DattoRMMBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Removes a trailing slash" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org/'
+            Get-DattoRMMBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Only keeps the scheme & host" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org/api/v2/account?max=1'
+            Get-DattoRMMBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Rejects an invalid uri <_>" -ForEach 'http://api.example.org', 'api.example.org', 'ftp://api.example.org', 'not a uri' {
+            { Add-DattoRMMBaseURI -BaseURI $_ } | Should -Throw '*not valid*'
+            Get-DattoRMMBaseURI -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+        }
+
+    }
+
+    Context "[ Get-DattoRMMBaseURI ] testing function" {
+
+        It "Warns when the base uri is not set" {
+            Get-DattoRMMBaseURI -WarningVariable uriWarning -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+            $UriWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Returns the complete api uri with -AndApiUri" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org'
+            Get-DattoRMMBaseURI -AndApiUri | Should -Be 'https://api.example.org/api'
+        }
+
+    }
+
+    Context "[ Remove-DattoRMMBaseURI ] testing function" {
+
+        It "Removes the base uri" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org'
+            Remove-DattoRMMBaseURI
+            Get-DattoRMMBaseURI -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+        }
+
+        It "Warns when there is nothing to remove" {
+            Remove-DattoRMMBaseURI -WarningVariable removeWarning -WarningAction SilentlyContinue
+            $RemoveWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Honors -WhatIf" {
+            Add-DattoRMMBaseURI -BaseURI 'https://api.example.org'
+            Remove-DattoRMMBaseURI -WhatIf
+            Get-DattoRMMBaseURI | Should -Be 'https://api.example.org'
+        }
+
+    }
 
 }

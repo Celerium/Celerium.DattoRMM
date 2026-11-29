@@ -35,7 +35,7 @@ function Get-DattoRMMModuleSettings {
             $env:USERPROFILE\Celerium.DattoRMM\config.psd1
 
     .EXAMPLE
-        Get-DattoRMMModuleSettings -DattoRMMConfigPath C:\Celerium.DattoRMM -DattoRMMConfigFile MyConfig.psd1 -OpenConfFile
+        Get-DattoRMMModuleSettings -DattoRMMConfigPath C:\Celerium.DattoRMM -DattoRMMConfigFile MyConfig.psd1 -OpenConfigFile
 
         Opens the configuration file from the defined location in the default editor
 
@@ -52,12 +52,15 @@ function Get-DattoRMMModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Index')]
     Param (
         [Parameter()]
+        [Alias('DattoRMMConfPath')]
         [string]$DattoRMMConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.DattoRMM"}else{".Celerium.DattoRMM"}) ),
 
         [Parameter()]
+        [Alias('DattoRMMConfFile')]
         [string]$DattoRMMConfigFile = 'config.psd1',
 
         [Parameter()]
+        [Alias('OpenConfFile')]
         [switch]$OpenConfigFile
     )
 
@@ -73,7 +76,7 @@ function Get-DattoRMMModuleSettings {
                 Invoke-Item -Path $DattoRMMConfig
             }
             else{
-                Import-LocalizedData -BaseDirectory $DattoRMMConfigPath -FileName $DattoRMMConfigFile
+                Import-LocalizedData -BaseDirectory $DattoRMMConfigPath -Filename $DattoRMMConfigFile
             }
 
         }

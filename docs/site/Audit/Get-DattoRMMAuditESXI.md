@@ -1,76 +1,115 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Audit
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMAuditESXI
 ---
 
 # Get-DattoRMMAuditESXI
 
 ## SYNOPSIS
-Gets audit data of the ESXi host identified the given device Uid
+
+Fetches audit data of the ESXi host identified the given device Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMAuditESXI [-DeviceUID] <String> [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMAuditESXI [-DeviceUid] <string> [-Raw]
 ```
 
-## DESCRIPTION
-The Get-DattoRMMAuditESXI cmdlet gets audit data of the
-ESXi host identified the given device Uid
+## ALIASES
 
-The device class must be of type "esxihost"
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+The Get-DattoRMMAuditESXI cmdlet invokes the GET method of the /v2/audit/esxihost/{deviceUid} endpoint (Fetches audit data of the ESXi host identified the given device Uid)
+
+The device class must be of type "esxihost".
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMAuditESXI
+Get-DattoRMMAuditESXI -DeviceUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a specific device uid to get audit data from
-
-### EXAMPLE 2
-```powershell
-Get-DattoRMMAuditESXI -DeviceUID '123456789'
-```
-
-Returns audit data from the specific device uid
+Returns the result of the /v2/audit/esxihost/{deviceUid} endpoint
 
 ## PARAMETERS
 
-### -DeviceUID
-Return a device with the specific device uid
+### -DeviceUid
+
+The UID of the device
 
 ```yaml
-Type: String
-Parameter Sets: (All)
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/audit/esxihost/{deviceUid}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html](https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditESXI.html)
