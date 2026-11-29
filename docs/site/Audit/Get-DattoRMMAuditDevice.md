@@ -1,184 +1,281 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Audit
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMAuditDevice
 ---
 
 # Get-DattoRMMAuditDevice
 
 ## SYNOPSIS
-Gets audit data of the generic device identified the given device Uid
+
+Fetches audit data of the generic device identified the given device Uid / Fetches audited software of the generic device identified the given device Uid / Fetches audit data of the generic device(s) identified the given MAC address in format: XXXXXXXXXXXX
 
 ## SYNTAX
 
-### DeviceOnly (Default)
-```powershell
-Get-DattoRMMAuditDevice -DeviceUID <String> [<CommonParameters>]
+### ByDeviceUid (Default)
+
+```
+Get-DattoRMMAuditDevice [-DeviceUid] <string> [-Raw]
 ```
 
-### DeviceSoftware
-```powershell
-Get-DattoRMMAuditDevice -DeviceUID <String> [-Software] [-Page <Int32>] [-Max <Int32>] [-AllResults]
- [<CommonParameters>]
+### Software
+
+```
+Get-DattoRMMAuditDevice [-DeviceUid] <string> -Software [-Page <long>] [-Max <long>] [-AllResults]
+ [-Raw]
 ```
 
-### DeviceMacAddress
-```powershell
-Get-DattoRMMAuditDevice -MacAddress <String> [<CommonParameters>]
+### ByMacAddress
+
 ```
+Get-DattoRMMAuditDevice [-MacAddress] <string> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoRMMAuditDevice cmdlet gets audit data of the
-generic device identified the given device Uid
 
-The device class must be of type "device"
+Parameter set [ ByDeviceUid ] - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/{deviceUid} endpoint (Fetches audit data of the generic device identified the given device Uid)
+
+The device class must be of type "device".
+
+Parameter set [ Software ] (-Software) - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/{deviceUid}/software endpoint (Fetches audited software of the generic device identified the given device Uid)
+
+The device class must be of type "device".
+
+Parameter set [ ByMacAddress ] - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/macAddress/{macAddress} endpoint (Fetches audit data of the generic device(s) identified the given MAC address in format: XXXXXXXXXXXX)
+
+The device class must be of type "device".
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMAuditDevice
+Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a specific device uid to get audit data from
+Returns the result of the /v2/audit/device/{deviceUid} endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMAuditDevice -DeviceUID '123456789'
+Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software
 ```
 
-Returns audit data from the specific device uid
+Returns the result of the /v2/audit/device/{deviceUid}/software endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMAuditDevice -DeviceUID '123456789' -Software
+Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software -Page 1 -Max 10
 ```
 
-Returns software audit data from the specific device uid
+Returns the second page (pages start at 0) of 10 items from the /v2/audit/device/{deviceUid}/software endpoint
 
 ### EXAMPLE 4
+
 ```powershell
-Get-DattoRMMAuditDevice -MacAddress '00155DC07E1F'
+Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software -AllResults
 ```
 
-Returns audit data from the specific device with the given MAC address
+Returns every item from the /v2/audit/device/{deviceUid}/software endpoint by requesting every page of the results
+
+### EXAMPLE 5
+
+```powershell
+Get-DattoRMMAuditDevice -MacAddress '001122334455'
+```
+
+Returns the result of the /v2/audit/device/macAddress/{macAddress} endpoint
 
 ## PARAMETERS
 
-### -DeviceUID
-Gets audit data of the generic device identified
-the given device Uid
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: DeviceOnly, DeviceSoftware
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Software
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Software
-Gets audited software of the generic device identified
-the given device Uid
+### -DeviceUid
+
+The UID of the device
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: DeviceSoftware
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+- Uid
+ParameterSets:
+- Name: Software
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByDeviceUid
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -MacAddress
-Gets audit data of the generic device(s) identified by the given
-MAC address in format: XXXXXXXXXXXX
+
+The MAC address of the device in the format XXXXXXXXXXXX
 
 ```yaml
-Type: String
-Parameter Sets: DeviceMacAddress
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Page
-Return items starting from the defined page number
-
-```yaml
-Type: Int32
-Parameter Sets: DeviceSoftware
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByMacAddress
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: DeviceSoftware
-Aliases:
-
-Required: False
-Position: Named
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Software
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Page
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Defines the page number to return, the first page is page 0
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: DeviceSoftware
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Software
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Software
+
+Uses the GET /v2/audit/device/{deviceUid}/software endpoint (Fetches audited software of the generic device identified the given device Uid)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Software
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/audit/device/{deviceUid}
+Endpoint : GET /v2/audit/device/{deviceUid}/software
+Endpoint : GET /v2/audit/device/macAddress/{macAddress}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html](https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html)

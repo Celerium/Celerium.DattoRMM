@@ -1,48 +1,44 @@
 function Get-DattoRMMSite {
 <#
     .SYNOPSIS
-        Gets data of the site (including total number of devices)
-        identified by the given site Uid
+        Fetches data of the site (including total number of devices) identified by the given site Uid
 
     .DESCRIPTION
-        The Get-DattoRMMSite cmdlet gets data of the site
-        (including total number of devices) identified by the given site Uid
+        The Get-DattoRMMSite cmdlet invokes the GET method of the /v2/site/{siteUid} endpoint (Fetches data of the site (including total number of devices) identified by the given site Uid)
 
-    .PARAMETER SiteUID
-        Gets data of a  specific site identified by the given site Uid
+    .PARAMETER SiteUid
+        The UID of the site
 
-    .EXAMPLE
-        Get-DattoRMMSite
-
-        Prompts for a site Uid and gets data of the site
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMSite -SiteUID '123456789'
+        Get-DattoRMMSite -SiteUid '00000000-0000-0000-0000-000000000000'
 
-        Gets data for the specific site Id
+        Returns the result of the /v2/site/{siteUid} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/site/{siteUid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSite.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID
+        [string]$SiteUid,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -50,12 +46,19 @@ function Get-DattoRMMSite {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID"
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

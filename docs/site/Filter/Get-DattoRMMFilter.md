@@ -1,135 +1,228 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Filter
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Filter/Get-DattoRMMFilter.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Filter/Get-DattoRMMFilter.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMFilter
 ---
 
 # Get-DattoRMMFilter
 
 ## SYNOPSIS
-Gets both default & custom filters
+
+Fetches the default device filters / Fetches the custom device filters for the user (using administrator role)
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMFilter [[-FilterType] <String>] [[-Page] <Int32>] [[-Max] <Int32>] [-AllResults]
- [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMFilter [[-Page] <long>] [[-Max] <long>] [[-FilterType] <string>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMFilter cmdlet gets both default & custom filters
+
+-FilterType Default - The Get-DattoRMMFilter cmdlet invokes the GET method of the /v2/filter/default-filters endpoint (Fetches the default device filters)
+
+-FilterType Custom - The Get-DattoRMMFilter cmdlet invokes the GET method of the /v2/filter/custom-filters endpoint (Fetches the custom device filters for the user (using administrator role))
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoRMMFilter
 ```
 
-Gets the first 250 default filters
+Returns the result of the /v2/filter/default-filters endpoint
 
 ### EXAMPLE 2
+
+```powershell
+Get-DattoRMMFilter -Page 1 -Max 10
+```
+
+Returns the second page (pages start at 0) of 10 items from the /v2/filter/default-filters endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-DattoRMMFilter -AllResults
+```
+
+Returns every item from the /v2/filter/default-filters endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoRMMFilter -FilterType Custom
+```
+
+Returns the result of the /v2/filter/custom-filters endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-DattoRMMFilter -FilterType Custom -Page 1 -Max 10
+```
+
+Returns the second page (pages start at 0) of 10 items from the /v2/filter/custom-filters endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-DattoRMMFilter -FilterType Custom -AllResults
+```
+
+Returns every item from the /v2/filter/custom-filters endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
 ```powershell
 Get-DattoRMMFilter -FilterType All
 ```
 
-Gets the first 250 filters of all types
-
-### EXAMPLE 3
-```powershell
-Get-DattoRMMFilter -Page 2 -Max 5
-```
-
-Get the first defined number of items from the define page
+Returns the results of every endpoint of the function, one after the other
 
 ## PARAMETERS
 
-### -FilterType
-Define the type of filter to return
+### -AllResults
 
-Allowed Values:
-    All
-    Default
-    Custom
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 1
-Default value: Default
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Page
-Return items starting from the defined page number
+### -FilterType
+
+Defines which device filters are returned
+
+Default = GET /v2/filter/default-filters
+Custom = GET /v2/filter/custom-filters
+All = every endpoint above, the results are returned one after the other
+
+Default value: Default
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: Default
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 2
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 3
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Page
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Defines the page number to return, the first page is page 0
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/filter/default-filters
+Endpoint : GET /v2/filter/custom-filters
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Filter/Get-DattoRMMFilter.html](https://celerium.github.io/Celerium.DattoRMM/site/Filter/Get-DattoRMMFilter.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Filter/Get-DattoRMMFilter.html)

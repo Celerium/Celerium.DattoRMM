@@ -1,76 +1,132 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Internal/ConvertTo-DattoRMMQueryString.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Internal/ConvertTo-DattoRMMQueryString.html
-parent: PUT
-schema: 2.0.0
+parent: GET
+PlatyPS schema version: 2024-05-01
 title: ConvertTo-DattoRMMQueryString
 ---
 
 # ConvertTo-DattoRMMQueryString
 
 ## SYNOPSIS
-Converts uri filter parameters
+
+Converts uri filter parameters into a query string
 
 ## SYNTAX
 
-```powershell
-ConvertTo-DattoRMMQueryString [[-UriFilter] <Hashtable>] [<CommonParameters>]
+### __AllParameterSets
+
+```
+ConvertTo-DattoRMMQueryString [[-UriFilter] <hashtable>] [[-MultiValueParameter] <string[]>]
 ```
 
-## DESCRIPTION
-The ConvertTo-DattoRMMQueryString cmdlet converts & formats uri query parameters
-from a function which are later used to make the full resource uri for
-an API call
+## ALIASES
 
-This is an internal helper function the ties in directly with the
-ConvertTo-DattoRMMQueryString & any public functions that define parameters
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+The ConvertTo-DattoRMMQueryString cmdlet converts & formats a hashtable
+of parameters into a url encoded query string that is later appended to
+the resource uri of an API call
+
+This is an internal helper function that is used by Invoke-DattoRMMRequest
+
+Conversion rules:
+    - $null values are skipped
+    - Arrays are sent as comma separated lists
+    - Dates are converted to UTC and formatted as yyyy-MM-ddTHH:mm:ssZ
+    - Booleans are sent as lowercase true\false
+    - Hashtables & objects are sent as compressed JSON
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-ConvertTo-DattoRMMQueryString -UriFilter $HashTable
+ConvertTo-DattoRMMQueryString -UriFilter @{ limit = 10; ids = 1,2,3 }
 ```
 
-Example HashTable:
-    $UriParameters = @{
-        'filter\[id\]'\]               = 123456789
-        'filter\[organization_id\]'\]  = 12345
-    }
+Returns 'ids=1,2,3&limit=10'
+
+### EXAMPLE 2
+
+```powershell
+ConvertTo-DattoRMMQueryString -UriFilter @{ states = 'active','expired' } -MultiValueParameter 'states'
+```
+
+Returns 'states=active&states=expired'
 
 ## PARAMETERS
 
-### -UriFilter
-Hashtable of values to combine a functions parameters with
-the ResourceUri parameter
+### -MultiValueParameter
 
-This allows for the full uri query to occur
+Defines the names of the UriFilter keys that must be sent as repeated
+key\value pairs instead of a comma separated list
 
 ```yaml
-Type: Hashtable
-Parameter Sets: (All)
-Aliases:
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -UriFilter
+
+Hashtable of query string parameters
+
+```yaml
+Type: System.Collections.Hashtable
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Collections.Hashtable
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Internal/ConvertTo-DattoRMMQueryString.html](https://celerium.github.io/Celerium.DattoRMM/site/Internal/ConvertTo-DattoRMMQueryString.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Internal/ConvertTo-DattoRMMQueryString.html)

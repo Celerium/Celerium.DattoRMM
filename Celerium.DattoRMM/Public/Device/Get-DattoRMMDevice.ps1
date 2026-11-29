@@ -1,68 +1,75 @@
 function Get-DattoRMMDevice {
 <#
     .SYNOPSIS
-        Gets data of the device identified by the given device Uid
+        Fetches data of the device identified by the given device Uid / Fetches data of the device identified by the given device Id / Fetches data of the device(s) identified by the given MAC address in format: XXXXXXXXXXXX
 
     .DESCRIPTION
-        The Get-DattoRMMDevice cmdlet gets data of the device
-        identified by the given device Uid
+        Parameter set [ ByDeviceUid ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/{deviceUid} endpoint (Fetches data of the device identified by the given device Uid)
 
-    .PARAMETER DeviceUID
-        Gets data of the device identified by the given device Uid
+        Parameter set [ ById ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/id/{deviceId} endpoint (Fetches data of the device identified by the given device Id)
 
-    .PARAMETER DeviceID
-        Gets data of the device identified by the given device Id
+        Parameter set [ ByMacAddress ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/macAddress/{macAddress} endpoint (Fetches data of the device(s) identified by the given MAC address in format: XXXXXXXXXXXX)
+
+    .PARAMETER DeviceUid
+        The UID of the device
+
+    .PARAMETER DeviceId
+        The ID of the device
 
     .PARAMETER MacAddress
-        Gets data of the device(s) identified by the given MAC address
+        The MAC address of the device in the format XXXXXXXXXXXX
 
-        Format: XXXXXXXXXXXX
-
-    .EXAMPLE
-        Get-DattoRMMDevice
-
-        Prompts for a device Uid and gets data of the device
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMDevice -DeviceID '123456789'
+        Get-DattoRMMDevice -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Gets data for the specific device Id
+        Returns the result of the /v2/device/{deviceUid} endpoint
 
     .EXAMPLE
-        Get-DattoRMMDevice -MacAddress '00155DC07E1F'
+        Get-DattoRMMDevice -DeviceId 12345
 
-        Gets data for the specific device mac address
+        Returns the result of the /v2/device/id/{deviceId} endpoint
+
+    .EXAMPLE
+        Get-DattoRMMDevice -MacAddress '001122334455'
+
+        Returns the result of the /v2/device/macAddress/{macAddress} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/device/{deviceUid}
+        Endpoint : GET /v2/device/id/{deviceId}
+        Endpoint : GET /v2/device/macAddress/{macAddress}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'DeviceUID')]
-    Param (
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceUID')]
+    [CmdletBinding(DefaultParameterSetName = 'ByDeviceUid')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByDeviceUid')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceID')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
+        [Alias('Id')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceID,
+        [int64]$DeviceId,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceMacAddress')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByMacAddress')]
         [ValidateNotNullOrEmpty()]
-        [string]$MacAddress
+        [string]$MacAddress,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -71,15 +78,30 @@ function Get-DattoRMMDevice {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'DeviceUID'     { $ResourceUri = "/device/$DeviceUID" }
-            'DeviceID'      { $ResourceUri = "/device/id/$DeviceID" }
-            'MacAddress'    { $ResourceUri = "/device/macAddress/$MacAddress" }
+            'ByDeviceUid' {
+                $ResourceUri = "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid'
+            }
+            'ById' {
+                $ResourceUri = "/v2/device/id/$([System.Uri]::EscapeDataString($DeviceId))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceId'
+            }
+            'ByMacAddress' {
+                $ResourceUri = "/v2/device/macAddress/$([System.Uri]::EscapeDataString($MacAddress))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'MacAddress'
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

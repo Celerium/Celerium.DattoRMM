@@ -1,79 +1,82 @@
 function Get-DattoRMMJobResult {
 <#
     .SYNOPSIS
-        Gets job results of the job identified by the job Uid
-        for device identified by the device Uid
+        Fetches job results of the job identified by the job Uid for device identified by the device Uid / Fetches data of the job's StdErr identified by the given job Uid and device Uid / Fetches data of the job's StdOut identified by the given job Uid and device Uid
 
     .DESCRIPTION
-        The Get-DattoRMMJobResult cmdlet gets data of the job
-        identified by the given job Uid
+        Parameter set [ Result ] - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid} endpoint (Fetches job results of the job identified by the job Uid for device identified by the device Uid)
 
-        JobUID is returned when creating jobs via other cmdlets
+        Parameter set [ StdErr ] (-StdErr) - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint (Fetches data of the job's StdErr identified by the given job Uid and device Uid)
 
-    .PARAMETER JobUID
-        Gets data of the job identified by the given job Uid
+        Parameter set [ StdOut ] (-StdOut) - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint (Fetches data of the job's StdOut identified by the given job Uid and device Uid)
 
-    .PARAMETER DeviceUID
-        Gets data of the job identified by the given device Uid
+    .PARAMETER JobUid
+        The UID of the job
 
-    .PARAMETER STDOUT
-        Return jobs results from stdout
+    .PARAMETER DeviceUid
+        The UID of the device
 
-    .PARAMETER STDERR
-        Return jobs results from stderr
+    .PARAMETER StdErr
+        Uses the GET /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint (Fetches data of the job's StdErr identified by the given job Uid and device Uid)
 
-    .EXAMPLE
-        Get-DattoRMMJobResult
+    .PARAMETER StdOut
+        Uses the GET /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint (Fetches data of the job's StdOut identified by the given job Uid and device Uid)
 
-        Prompts for a job & device Uid and gets data of the job
-
-    .EXAMPLE
-        Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321'
-
-        Gets data for the specific device job Uid
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321' -STDOUT
+        Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Gets stdout results for the specific device job Uid
+        Returns the result of the /v2/job/{jobUid}/results/{deviceUid} endpoint
 
     .EXAMPLE
-        Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321' -STDERR
+        Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000' -StdErr
 
-        Gets stderr results for the specific device job Uid
+        Returns the result of the /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint
+
+    .EXAMPLE
+        Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000' -StdOut
+
+        Returns the result of the /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}
+        Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}/stderr
+        Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}/stdout
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'JobResultsOnly')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Result')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Result')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'StdErr')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'StdOut')]
         [ValidateNotNullOrEmpty()]
-        [string]$JobUID,
+        [string]$JobUid,
 
-        [Parameter( Mandatory = $true )]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Result')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'StdErr')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'StdOut')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'JobStdOutOnly' )]
-        [switch]$STDOUT,
+        [Parameter(Mandatory = $true, ParameterSetName = 'StdErr')]
+        [switch]$StdErr,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'JobStdErrOnly' )]
-        [switch]$STDERR
+        [Parameter(Mandatory = $true, ParameterSetName = 'StdOut')]
+        [switch]$StdOut,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -82,15 +85,30 @@ function Get-DattoRMMJobResult {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'JobResultsOnly'    { $ResourceUri = "/job/$JobUID/results/$DeviceID" }
-            'JobStdOutOnly'     { $ResourceUri = "/job/$JobUID/results/$DeviceID/stdout" }
-            'JobStdErrOnly'     { $ResourceUri = "/job/$JobUID/results/$DeviceID/stderr" }
+            'Result' {
+                $ResourceUri = "/v2/job/$([System.Uri]::EscapeDataString($JobUid))/results/$([System.Uri]::EscapeDataString($DeviceUid))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'JobUid', 'DeviceUid', 'StdErr', 'StdOut'
+            }
+            'StdErr' {
+                $ResourceUri = "/v2/job/$([System.Uri]::EscapeDataString($JobUid))/results/$([System.Uri]::EscapeDataString($DeviceUid))/stderr"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'JobUid', 'DeviceUid', 'StdErr', 'StdOut'
+            }
+            'StdOut' {
+                $ResourceUri = "/v2/job/$([System.Uri]::EscapeDataString($JobUid))/results/$([System.Uri]::EscapeDataString($DeviceUid))/stdout"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'JobUid', 'DeviceUid', 'StdErr', 'StdOut'
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

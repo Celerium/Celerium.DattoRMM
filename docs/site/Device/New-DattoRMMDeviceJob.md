@@ -1,116 +1,259 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Device
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html
 parent: PUT
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: New-DattoRMMDeviceJob
 ---
 
 # New-DattoRMMDeviceJob
 
 ## SYNOPSIS
+
 Creates a quick job on the device identified by the given device Uid
 
 ## SYNTAX
 
-```powershell
-New-DattoRMMDeviceJob [-DeviceUID] <String> [-Data] <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+### Parameters (Default)
+
+```
+New-DattoRMMDeviceJob [-DeviceUid] <string> -JobName <string> -JobComponent <hashtable> [-Raw]
+ [-WhatIf] [-Confirm]
 ```
 
+### Data
+
+```
+New-DattoRMMDeviceJob [-DeviceUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The New-DattoRMMDeviceJob cmdlet creates a quick job on
-the device identified by the given device Uid
+
+The New-DattoRMMDeviceJob cmdlet invokes the PUT method of the /v2/device/{deviceUid}/quickjob endpoint (Creates a quick job on the device identified by the given device Uid)
+
+The quick job runs the defined component on the device
+
+This is a write function.
+It changes data in Datto RMM.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-New-DattoRMMDeviceJob -DeviceUID 12345 -Data $JsonBody
+New-DattoRMMDeviceJob -DeviceUid '00000000-0000-0000-0000-000000000000' -JobName 'Example' -JobComponent @{} -WhatIf
 ```
 
-Creates a quick job on the device with the structured JSON object
+Shows the PUT request to the /v2/device/{deviceUid}/quickjob endpoint without sending it
+
+### EXAMPLE 2
+
+```powershell
+New-DattoRMMDeviceJob -DeviceUid '00000000-0000-0000-0000-000000000000' -Data $Body -WhatIf
+```
+
+Shows the PUT request with the request body defined in $Body without sending it
 
 ## PARAMETERS
 
-### -DeviceUID
-The UID of the device to create the quick job on
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Data
-JSON body
-
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-DattoRMMRequest function
-
-```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 2
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
 ### -Confirm
+
 Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Data
+
+Defines the whole request body.
+Accepts a hashtable, an object, or a JSON string
+
+Used instead of the other body parameters
+
+```yaml
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Data
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -DeviceUid
+
+The UID of the device
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: Data
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: Parameters
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -JobComponent
+
+Job component request data
+
+Accepts a hashtable with the following properties:
+- componentUid (string) - Component UID.
+List of components for the account could be retrieved via account resource
+- variables (array)
+
+```yaml
+Type: System.Collections.Hashtable
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Parameters
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -JobName
+
+The name of the quick job
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Parameters
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WhatIf
+
+Runs the command in a mode that only reports what would happen without performing the actions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+### System.Object
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : PUT /v2/device/{deviceUid}/quickjob
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html](https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html)

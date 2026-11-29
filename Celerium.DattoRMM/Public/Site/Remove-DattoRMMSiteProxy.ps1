@@ -4,40 +4,43 @@ function Remove-DattoRMMSiteProxy {
         Deletes site proxy settings for the site identified by the given site Uid
 
     .DESCRIPTION
-        The Remove-DattoRMMSiteProxy cmdlet deletes site proxy settings
-        for the site identified by the given site Uid
+        The Remove-DattoRMMSiteProxy cmdlet invokes the DELETE method of the /v2/site/{siteUid}/settings/proxy endpoint (Deletes site proxy settings for the site identified by the given site Uid)
 
-    .PARAMETER SiteUID
-        UID of the site
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER SiteUid
+        The UID of the site
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Remove-DattoRMMSiteProxy -SiteUID 12345
+        Remove-DattoRMMSiteProxy -SiteUid '00000000-0000-0000-0000-000000000000' -WhatIf
 
-        Deletes the site proxy settings with the defined Id
+        Shows the DELETE request to the /v2/site/{siteUid}/settings/proxy endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /v2/site/{siteUid}/settings/proxy
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Remove-DattoRMMSiteProxy.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Delete', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID
+        [string]$SiteUid,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -45,13 +48,20 @@ function Remove-DattoRMMSiteProxy {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID/settings/proxy"
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))/settings/proxy"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method DELETE -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }
