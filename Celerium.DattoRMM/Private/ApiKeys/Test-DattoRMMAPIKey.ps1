@@ -1,20 +1,24 @@
 function Test-DattoRMMAPIKey {
 <#
     .SYNOPSIS
-        Test the DattoRMM API key
+        Test the Datto RMM API keys
 
     .DESCRIPTION
-        The Test-DattoRMMAPIKey cmdlet tests the base URI & API key that are defined
-        in the Add-DattoRMMBaseURI & Add-DattoRMMAPIKey cmdlets
+        The Test-DattoRMMAPIKey cmdlet tests the base URI & API keys that
+        are defined by the Add-DattoRMMBaseURI & Add-DattoRMMAPIKey cmdlets
 
         Helpful when needing to validate general functionality or when using
         RMM deployment tools
 
-        The DattoRMM status endpoint is called in this test
+        The test requests a new access token & makes a single GET request to
+        the /v2/account endpoint
+
+        A 200 status code means the base URI & API keys are valid. A 401 status code means
+        the API keys were not accepted
 
     .PARAMETER BaseUri
-        Define the base URI for the DattoRMM API connection
-        using DattoRMM's URI or a custom URI
+        Define the base URI for the Datto RMM API connection
+        using Datto's URI or a custom URI
 
         By default the value used is the one defined by the
         Add-DattoRMMBaseURI function
@@ -22,17 +26,17 @@ function Test-DattoRMMAPIKey {
     .EXAMPLE
         Test-DattoRMMAPIKey
 
-        Tests the base URI & API key that are defined in the
+        Tests the base URI & API keys that are defined by the
         Add-DattoRMMBaseURI & Add-DattoRMMAPIKey cmdlets
 
     .EXAMPLE
-        Test-DattoRMMAPIKey -BaseUri http://myapi.gateway.celerium.org
+        Test-DattoRMMAPIKey -BaseUri https://zinfandel-api.centrastage.net
 
-        Tests the defined base URI & API key that was defined in
+        Tests the defined base URI & the API keys that were defined by
         the Add-DattoRMMAPIKey cmdlet
 
-        The full base uri test path in this example is:
-            http://myapi.gateway.celerium.org/regions
+        The full test uri in this example is:
+            https://zinfandel-api.centrastage.net/api/v2/account
 
     .NOTES
         N/A
@@ -43,56 +47,84 @@ function Test-DattoRMMAPIKey {
 
     [CmdletBinding(DefaultParameterSetName = 'Test')]
     Param (
-        [parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false)]
         [ValidateNotNullOrEmpty()]
         [string]$BaseUri = $DattoRMMModuleBaseUri
     )
 
-    begin { $ResourceUri = "/system/status" }
+    begin { $ResourceUri = '/v2/account' }
 
     process {
 
-        Write-Verbose "Testing API key against [ $($BaseUri + $DattoRMMModuleBaseApiUri + $ResourceURI) ]"
+        $ApiKey = Get-DattoRMMAPIKey -WarningAction SilentlyContinue
+
+        if ([bool]$BaseUri -eq $false -or [bool]$ApiKey -eq $false) {
+            Write-Error "The BaseUri and or API keys are not set. Please run the Add-DattoRMMAPIKey & Add-DattoRMMBaseURI cmdlets before running this function"
+            return
+        }
+
+        $BaseUri    = $BaseUri.TrimEnd('/')
+        $ApiPath    = if ($DattoRMMModuleBaseApiUri) { $DattoRMMModuleBaseApiUri } else { '/api' }
+        $TargetUri  = $BaseUri + $ApiPath + $ResourceUri
+        Write-Verbose "Testing API keys against [ $TargetUri ]"
+
+        # Windows PowerShell does not always negotiate TLS 1.2 by default
+        if ($PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        }
 
         try {
 
-            if ([bool]$DattoRMMModuleAccessToken.access_token -eq $false) { Request-DattoRMMAccessToken -ErrorAction Stop }
-            $Headers = @{ 'Authorization' = "Bearer $($DattoRMMModuleAccessToken.access_token)" }
+            $Token = Request-DattoRMMAccessToken -BaseUri $BaseUri -Force -ErrorAction Stop
 
-            $Parameters = @{
-                'Method'        = 'GET'
-                'Uri'           = $BaseUri + $DattoRMMModuleBaseApiUri + $ResourceURI
-                'Headers'       = $Headers
-                'UserAgent'     = $DattoRMMModuleUserAgent
-                UseBasicParsing = $true
+            $Headers = @{
+                'Authorization' = "Bearer $($Token.access_token)"
+                'Accept'        = 'application/json'
             }
 
-            $rest_output = Invoke-WebRequest @Parameters -ErrorAction Stop
+            $Parameters = @{
+                'Method'            = 'GET'
+                'Uri'               = $TargetUri
+                'Headers'           = $Headers
+                'UserAgent'         = $DattoRMMModuleUserAgent
+                'UseBasicParsing'   = $true
+            }
+
+            $RestOutput = Invoke-WebRequest @Parameters -ErrorAction Stop
 
         }
         catch {
 
+            $StatusCode = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode }
+                          elseif ($_.Exception.Message -match '\[ (\d{3}) \]') { [int]$Matches[1] }
+                          else { $null }
+
+            # Windows PowerShell exposes StatusDescription, PowerShell Core exposes ReasonPhrase
+            $Description = if ($PSEdition -eq 'Desktop') { $_.Exception.Response.StatusDescription } else { $_.Exception.Response.ReasonPhrase }
+
             [PSCustomObject]@{
-                Method              = $_.Exception.Response.Method
-                StatusCode          = $_.Exception.Response.StatusCode.value__
-                StatusDescription   = $_.Exception.Response.StatusDescription
+                Method              = 'GET'
+                StatusCode          = $StatusCode
+                StatusDescription   = $Description
                 Message             = $_.Exception.Message
-                URI                 = $($BaseUri + $DattoRMMModuleBaseApiUri + $ResourceURI)
+                URI                 = $TargetUri
             }
 
-        } finally {
-            [void] ($Headers.Remove('Authorization'))
+        }
+        finally {
+            $Headers    = $null
+            $Token      = $null
+            $ApiKey     = $null
         }
 
-        if ($rest_output) {
-            $Data = @{}
-            $Data = $rest_output
+        if ($RestOutput) {
 
             [PSCustomObject]@{
-                StatusCode          = $Data.StatusCode
-                StatusDescription   = $Data.StatusDescription
-                URI                 = $($BaseUri + $DattoRMMModuleBaseApiUri + $ResourceURI)
+                StatusCode          = [int]$RestOutput.StatusCode
+                StatusDescription   = $RestOutput.StatusDescription
+                URI                 = $TargetUri
             }
+
         }
 
     }

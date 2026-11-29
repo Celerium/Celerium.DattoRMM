@@ -1,26 +1,28 @@
 function Get-DattoRMMAPIKey {
 <#
     .SYNOPSIS
-        Gets the DattoRMM API key
+        Gets the Datto RMM API key & secret key
 
     .DESCRIPTION
-        The Get-DattoRMMAPIKey cmdlet gets the DattoRMM API key from
-        the global variable and returns it as an object
+        The Get-DattoRMMAPIKey cmdlet gets the Datto RMM API key & secret key from
+        the global variables and returns them as an object
+
+        By default the secret key is returned as a SecureString
 
     .PARAMETER AsPlainText
-        Decrypt and return the API key in plain text
+        Decrypt and return the API secret key in plain text
 
     .EXAMPLE
         Get-DattoRMMAPIKey
 
-        Gets the Api & Api secret key and returns them as an object. The
-        API secret key is returned as a secure string
+        Gets the API key & secret key and returns them as an object with the
+        secret key as a SecureString
 
     .EXAMPLE
         Get-DattoRMMAPIKey -AsPlainText
 
-        Gets the Api & Api secret key and returns them as an object. The
-        API secret key is returned as plain text
+        Gets the API key & secret key and returns them as an object with the
+        secret key as plain text
 
     .NOTES
         N/A
@@ -41,14 +43,13 @@ function Get-DattoRMMAPIKey {
 
         try {
 
-            if ($DattoRMMModuleApiSecretKey) {
+            if ($DattoRMMModuleApiKey -and $DattoRMMModuleApiSecretKey) {
 
                 if ($AsPlainText) {
-                    $ApiSecretKey = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($DattoRMMModuleApiSecretKey)
-
+                    $BSTR = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($DattoRMMModuleApiSecretKey)
                     [PSCustomObject]@{
                         ApiKey          = $DattoRMMModuleApiKey
-                        ApiSecretKey    = ( [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($ApiSecretKey) ).ToString()
+                        ApiSecretKey    = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($BSTR)
                     }
                 }
                 else {
@@ -59,18 +60,15 @@ function Get-DattoRMMAPIKey {
                 }
 
             }
-            else { Write-Warning "The DattoRMM API secret key is not set. Run Add-DattoRMMAPIKey to set the API key" }
+            else { Write-Warning "The Datto RMM API keys are not set. Run Add-DattoRMMAPIKey to set the API keys" }
 
         }
         catch {
             Write-Error $_
         }
         finally {
-            if ($ApiSecretKey) {
-                [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ApiSecretKey)
-            }
+            if ($BSTR) { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR) }
         }
-
 
     }
 

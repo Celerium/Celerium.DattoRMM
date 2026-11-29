@@ -1,99 +1,95 @@
 function Set-DattoRMMSiteProxy {
 <#
     .SYNOPSIS
-        Creates/updates the proxy settings for the site identified
-        by the given site Uid
+        Creates/updates the proxy settings for the site identified by the given site Uid
 
     .DESCRIPTION
-        The Set-DattoRMMSiteProxy cmdlet creates/updates the proxy settings
-        for the site identified by the given site Uid
+        The Set-DattoRMMSiteProxy cmdlet invokes the POST method of the /v2/site/{siteUid}/settings/proxy endpoint (Creates/updates the proxy settings for the site identified by the given site Uid)
 
-    .PARAMETER SiteUID
-        UID of the site
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER SiteUid
+        The UID of the site
 
     .PARAMETER ProxyHost
-        Proxy host address
-
-    .PARAMETER Port
-        Proxy port
-
-    .PARAMETER Type
-        Proxy type, this is case sensitive
-
-        Allowed values:
-            http
-            socks4
-            socks5
-
-    .PARAMETER UserName
-        Proxy username
+        The host name or IP address of the proxy server
 
     .PARAMETER Password
-        Proxy password
+        The password that is used to authenticate with the proxy server
+
+    .PARAMETER Port
+        The port of the proxy server
+
+    .PARAMETER Type
+        The type of proxy server
+
+        Allowed values:
+        'http', 'socks4', 'socks5'
+
+    .PARAMETER Username
+        The user name that is used to authenticate with the proxy server
 
     .PARAMETER Data
-        JSON body
+        Defines the whole request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-DattoRMMRequest function
+        Used instead of the other body parameters
 
-    .EXAMPLE
-        Set-DattoRMMSiteProxy -SiteUID 12345 -Host proxy.celerium.org -UserName 'Celerium' -Password 'Password' -Port 8080 -Type socks5
-
-        Updates/creates the site proxy settings with the defined data
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoRMMSiteProxy -Data $JsonBody
+        Set-DattoRMMSiteProxy -SiteUid '00000000-0000-0000-0000-000000000000' -WhatIf
 
-        Updates/creates the site proxy settings with the structured JSON object
+        Shows the POST request to the /v2/site/{siteUid}/settings/proxy endpoint without sending it
+
+    .EXAMPLE
+        Set-DattoRMMSiteProxy -SiteUid '00000000-0000-0000-0000-000000000000' -Data $Body -WhatIf
+
+        Shows the POST request with the request body defined in $Body without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/site/{siteUid}/settings/proxy
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Set-DattoRMMSiteProxy.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'UpdateData', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Parameters', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID,
+        [string]$SiteUid,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'Update' )]
-        [ValidateSet( 'http', 'socks4', 'socks5', IgnoreCase = $false )]
-        [string]$Type,
-
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [AllowNull()]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [Alias('host')]
         [string]$ProxyHost,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [AllowNull()]
-        [int]$Port,
-
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [AllowNull()]
-        [string]$UserName,
-
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [AllowNull()]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
         [string]$Password,
 
-        [Parameter( Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'UpdateData' )]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [int64]$Port,
 
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [ValidateSet('http', 'socks4', 'socks5')]
+        [string]$Type,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [string]$Username,
+
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Data')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $ParameterData      = $FunctionName + '_Data' -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -101,30 +97,32 @@ function Set-DattoRMMSiteProxy {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID/settings/proxy"
+        $HasData = $false
+        $RequestData = @{}
 
-        #Region     [ Data Construction ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Update') {
-
-            $Data = [PSCustomObject]@{
-                host        = $ProxyHost
-                password    = $Password
-                port        = $Port
-                type        = $Type
-                username    = $UserName
-            }
-
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))/settings/proxy"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid', 'ProxyHost', 'Password', 'Port', 'Type', 'Username', 'Data'
+        if ($PSCmdlet.ParameterSetName -eq 'Data') { $HasData = $true; $RequestData = $Data }
+        else {
+            if ($PSBoundParameters.ContainsKey('ProxyHost')) { $HasData = $true; $RequestData['host'] = $ProxyHost }
+            if ($PSBoundParameters.ContainsKey('Password')) { $HasData = $true; $RequestData['password'] = $Password }
+            if ($PSBoundParameters.ContainsKey('Port')) { $HasData = $true; $RequestData['port'] = $Port }
+            if ($PSBoundParameters.ContainsKey('Type')) { $HasData = $true; $RequestData['type'] = $Type }
+            if ($PSBoundParameters.ContainsKey('Username')) { $HasData = $true; $RequestData['username'] = $Username }
         }
 
-        #EndRegion  [ Data Construction ]
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $ParameterData -Value $Data -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

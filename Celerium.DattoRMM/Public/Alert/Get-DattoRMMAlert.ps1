@@ -1,47 +1,44 @@
 function Get-DattoRMMAlert {
 <#
     .SYNOPSIS
-        Gets data of the alert identified by the given alert Uid
+        Fetches data of the alert identified by the given alert Uid
 
     .DESCRIPTION
-        The Get-DattoRMMAlert cmdlet gets data of the alert
-        identified by the given alert Uid
+        The Get-DattoRMMAlert cmdlet invokes the GET method of the /v2/alert/{alertUid} endpoint (Fetches data of the alert identified by the given alert Uid)
 
-    .PARAMETER AlertUID
-        Gets alerts from a specific alert udi
+    .PARAMETER AlertUid
+        The UID of the alert
 
-    .EXAMPLE
-        Get-DattoRMMAlert
-
-        Prompts for a specific alert uid to get the alert data
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMAlert -AlertUID '123456789'
+        Get-DattoRMMAlert -AlertUid '00000000-0000-0000-0000-000000000000'
 
-        Gets the alert with the specific alert udi
+        Returns the result of the /v2/alert/{alertUid} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/alert/{alertUid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $true)]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$AlertUID
+        [string]$AlertUid,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -49,12 +46,19 @@ function Get-DattoRMMAlert {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/alert/$AlertUID"
+        $ResourceUri = "/v2/alert/$([System.Uri]::EscapeDataString($AlertUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'AlertUid'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -AllResults:$AllResults
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

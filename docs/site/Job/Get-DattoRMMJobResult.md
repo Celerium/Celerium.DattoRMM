@@ -1,147 +1,233 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Job
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMJobResult
 ---
 
 # Get-DattoRMMJobResult
 
 ## SYNOPSIS
-Gets job results of the job identified by the job Uid
-for device identified by the device Uid
+
+Fetches job results of the job identified by the job Uid for device identified by the device Uid / Fetches data of the job's StdErr identified by the given job Uid and device Uid / Fetches data of the job's StdOut identified by the given job Uid and device Uid
 
 ## SYNTAX
 
-### JobResultsOnly (Default)
-```powershell
-Get-DattoRMMJobResult -JobUID <String> -DeviceUID <String> [<CommonParameters>]
+### Result (Default)
+
+```
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> [-Raw]
 ```
 
-### JobStdOutOnly
-```powershell
-Get-DattoRMMJobResult -JobUID <String> -DeviceUID <String> [-STDOUT] [<CommonParameters>]
+### StdOut
+
+```
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdOut [-Raw]
 ```
 
-### JobStdErrOnly
-```powershell
-Get-DattoRMMJobResult -JobUID <String> -DeviceUID <String> [-STDERR] [<CommonParameters>]
+### StdErr
+
 ```
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdErr [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoRMMJobResult cmdlet gets data of the job
-identified by the given job Uid
 
-JobUID is returned when creating jobs via other cmdlets
+Parameter set [ Result ] - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid} endpoint (Fetches job results of the job identified by the job Uid for device identified by the device Uid)
+
+Parameter set [ StdErr ] (-StdErr) - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint (Fetches data of the job's StdErr identified by the given job Uid and device Uid)
+
+Parameter set [ StdOut ] (-StdOut) - The Get-DattoRMMJobResult cmdlet invokes the GET method of the /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint (Fetches data of the job's StdOut identified by the given job Uid and device Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMJobResult
+Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a job & device Uid and gets data of the job
+Returns the result of the /v2/job/{jobUid}/results/{deviceUid} endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321'
+Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000' -StdErr
 ```
 
-Gets data for the specific device job Uid
+Returns the result of the /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321' -STDOUT
+Get-DattoRMMJobResult -JobUid '00000000-0000-0000-0000-000000000000' -DeviceUid '00000000-0000-0000-0000-000000000000' -StdOut
 ```
 
-Gets stdout results for the specific device job Uid
-
-### EXAMPLE 4
-```powershell
-Get-DattoRMMJobResult -JobUID '123456789' -DeviceUID '987654321' -STDERR
-```
-
-Gets stderr results for the specific device job Uid
+Returns the result of the /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint
 
 ## PARAMETERS
 
-### -JobUID
-Gets data of the job identified by the given job Uid
+### -DeviceUid
+
+The UID of the device
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: StdOut
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: StdErr
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: Result
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -DeviceUID
-Gets data of the job identified by the given device Uid
+### -JobUid
+
+The UID of the job
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: StdOut
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: StdErr
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: Result
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -STDOUT
-Return jobs results from stdout
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: JobStdOutOnly
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -STDERR
-Return jobs results from stderr
+### -StdErr
+
+Uses the GET /v2/job/{jobUid}/results/{deviceUid}/stderr endpoint (Fetches data of the job's StdErr identified by the given job Uid and device Uid)
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: JobStdErrOnly
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: StdErr
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -StdOut
+
+Uses the GET /v2/job/{jobUid}/results/{deviceUid}/stdout endpoint (Fetches data of the job's StdOut identified by the given job Uid and device Uid)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: StdOut
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}
+Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}/stderr
+Endpoint : GET /v2/job/{jobUid}/results/{deviceUid}/stdout
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html](https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJobResult.html)

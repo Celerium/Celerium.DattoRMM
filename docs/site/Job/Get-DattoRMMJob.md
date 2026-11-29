@@ -1,153 +1,236 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Job
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJob.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJob.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMJob
 ---
 
 # Get-DattoRMMJob
 
 ## SYNOPSIS
-Gets data of the job identified by the given job Uid
+
+Fetches data of the job identified by the given job Uid / Fetches components of the job identified by the given job Uid
 
 ## SYNTAX
 
-### JobOnly (Default)
-```powershell
-Get-DattoRMMJob -JobUID <String> [<CommonParameters>]
+### ByJobUid (Default)
+
+```
+Get-DattoRMMJob [-JobUid] <string> [-Raw]
 ```
 
-### JobComponent
-```powershell
-Get-DattoRMMJob -JobUID <String> [-Component] [-Page <Int32>] [-Max <Int32>] [-AllResults] [<CommonParameters>]
+### Component
+
 ```
+Get-DattoRMMJob [-JobUid] <string> -Component [-Page <long>] [-Max <long>] [-AllResults] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoRMMJob cmdlet gets data of the job
-identified by the given job Uid
 
-JobUID is returned when creating jobs via other cmdlets
+Parameter set [ ByJobUid ] - The Get-DattoRMMJob cmdlet invokes the GET method of the /v2/job/{jobUid} endpoint (Fetches data of the job identified by the given job Uid)
+
+Parameter set [ Component ] (-Component) - The Get-DattoRMMJob cmdlet invokes the GET method of the /v2/job/{jobUid}/components endpoint (Fetches components of the job identified by the given job Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMJob
+Get-DattoRMMJob -JobUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a job Uid and gets data of the job
+Returns the result of the /v2/job/{jobUid} endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMJob -JobUID '123456789'
+Get-DattoRMMJob -JobUid '00000000-0000-0000-0000-000000000000' -Component
 ```
 
-Gets data for the specific job Id
+Returns the result of the /v2/job/{jobUid}/components endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMAccountAlert -Page 2 -Max 5
+Get-DattoRMMJob -JobUid '00000000-0000-0000-0000-000000000000' -Component -Page 1 -Max 10
 ```
 
-Get the first defined number of items from the define page
+Returns the second page (pages start at 0) of 10 items from the /v2/job/{jobUid}/components endpoint
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoRMMJob -JobUid '00000000-0000-0000-0000-000000000000' -Component -AllResults
+```
+
+Returns every item from the /v2/job/{jobUid}/components endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -JobUID
-Gets data of the job identified by the given job Uid
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Component
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Component
-Gets components of the job
+
+Uses the GET /v2/job/{jobUid}/components endpoint (Fetches components of the job identified by the given job Uid)
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: JobComponent
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Component
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Page
-Return items starting from the defined page number
+### -JobUid
+
+The UID of the job
 
 ```yaml
-Type: Int32
-Parameter Sets: JobComponent
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- Uid
+ParameterSets:
+- Name: Component
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByJobUid
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: JobComponent
-Aliases:
-
-Required: False
-Position: Named
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Component
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Page
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Defines the page number to return, the first page is page 0
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: JobComponent
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Component
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/job/{jobUid}
+Endpoint : GET /v2/job/{jobUid}/components
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJob.html](https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJob.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Job/Get-DattoRMMJob.html)
