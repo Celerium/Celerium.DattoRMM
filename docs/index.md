@@ -58,7 +58,7 @@ Whether you use this project, have learned something from it, or just like it, p
 
 ## About The Project
 
-The [Celerium.DattoRMM](https://www.powershellgallery.com/packages/Celerium.DattoRMM) PowerShell wrapper offers a way to read & (with safeguards) change data in the Datto RMM REST API (v2), which covers the account, sites, devices, audits, alerts, jobs, variables, filters, activity logs, & system status of Datto RMM. This module serves to abstract away the details of interacting with Datto's API endpoints in such a way that is consistent with PowerShell nomenclature. This gives system administrators and PowerShell developers a convenient and familiar way of using Datto's API to create documentation scripts, automation, and integrations.
+The [Celerium.DattoRMM](https://www.powershellgallery.com/packages/Celerium.DattoRMM) PowerShell wrapper offers a way to read & change data in the Datto RMM REST API (v3), which covers the account, sites, devices, audits, alerts, jobs, variables, filters, activity logs, & system status of Datto RMM. This module serves to abstract away the details of interacting with Datto's API endpoints in such a way that is consistent with PowerShell nomenclature. This gives system administrators and PowerShell developers a convenient and familiar way of using Datto's API to create documentation scripts, automation, and integrations.
 
 - :book: **Celerium.DattoRMM** project documentation can be found on [Github Pages](https://celerium.github.io/Celerium.DattoRMM/)
 - :book: Datto's REST API documentation can be found in the [Datto RMM API guide](https://rmm.datto.com/help/en/Content/2SETUP/APIv2.htm) & the [Swagger UI](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html). The OpenAPI spec is published at `https://zinfandel-api.centrastage.net/api/v3/api-docs/Datto-RMM`
@@ -267,26 +267,6 @@ The module has **44** public functions in **10** categories that cover all **60*
 |System       |/v2/system/request_rate                             |GET   |Get-DattoRMMSystem -RequestRate                         |
 |System       |/v2/system/status                                   |GET   |Get-DattoRMMSystem (Status)                             |
 |User         |/v2/user/resetApiKeys                               |POST  |Reset-DattoRMMUserApiKey                                |
-
-### Upgrading from 1.x
-
-Version 2.0.0 generates every function from the OpenAPI spec. Every 1.x function name & most parameter names still work, but some behavior changed:
-
-- Functions return the data of a response (such as the sites) instead of an object with `pageDetails` & `data` properties, so `(Get-DattoRMMAccountSite).data` becomes `Get-DattoRMMAccountSite`. Use `-Raw` for the full response (the data property has its API name, such as `sites` or `devices`)
-- `-Max` no longer defaults to `250`, the API uses the maximum page size of the account when `-Max` is not used
-- The base uri is stored without the API version (`https://<platform>-api.centrastage.net` & the `/api` path), each function adds `/v2`. A saved 1.x configuration (`/api/v2`) is converted when it is imported
-- No access token is requested when the module is imported, the first API call requests it (`Import-DattoRMMModuleSettings -SkipRequestToken` is no longer needed but still accepted). The token is cached with the time it expires & requested again automatically
-- `Set-DattoRMMDeviceUDF` keeps working as in 1.x: the `-udf1` ... parameters are now regular (not dynamic) parameters for every field of the spec (`-Udf1` - `-Udf300`, shown by `Get-Help`) in the `Fields` parameter set, & `-Data` (or pipeline input) is still accepted in the `Data` parameter set. At least one field must be defined
-- `Set-DattoRMMDeviceWarranty -WarrantyDate` is a string in the format `yyyy-MM-dd` instead of a `[datetime]`
-- `New-DattoRMMSite` & `Set-DattoRMMSite` send `notes` (`-Notes`, the 1.x `-Note` name still works as an alias) & have the new `-SplashtopAutoInstall` switch, `New-DattoRMMSite` also has `-ProxySettings`
-- `New-DattoRMMDeviceJob` has the new `-JobName` & `-JobComponent` parameters, `-Data` still works
-- `Set-DattoRMMSiteProxy -Port` is an `[int64]` & `-Username` replaces `-UserName` (PowerShell parameter names are not case sensitive, so nothing changes for callers)
-- `Set-DattoRMMAlert` resolves an alert as before & has the new (deprecated by Datto) `-Mute` & `-Unmute` switches
-- `Get-DattoRMMDevicePatchPolicy` is new (`/v2/device/{deviceUid}/policies/patch-management`)
-- `Get-DattoRMMActivityLog -Page` only accepts `next` or `previous` & `-SearchAfter` accepts multiple values, as defined by the API
-- Bug fixes: `Get-DattoRMMJobResult` used an undefined `$DeviceID` variable, `Get-DattoRMMDevice -MacAddress` never set the endpoint, `Invoke-DattoRMMRequest` called `exit 1` (closing the PowerShell session) on errors & never retried read requests, write requests were retried, the token request did not url encode the API keys, & the page details of `-AllResults` were not returned correctly
-- `Add-DattoRMMAPIKey -ApiKeySecureString` is now `-ApiSecretKeySecureString` (the 1.x name still works as an alias)
-- Functions are documented in the `ActivityLogs` category instead of `Activity-Logs`
 
 ### Development
 
