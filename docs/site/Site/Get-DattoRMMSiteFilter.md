@@ -1,133 +1,192 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Site
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteFilter.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteFilter.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMSiteFilter
 ---
 
 # Get-DattoRMMSiteFilter
 
 ## SYNOPSIS
-Gets the site device filters (that the user can see with administrator role)
-of the site identified by the given site Uid
+
+Fetches the site device filters (that the user can see with administrator role) of the site identified by the given site Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMSiteFilter [-SiteUID] <String> [[-Page] <Int32>] [[-Max] <Int32>] [-AllResults]
- [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMSiteFilter [-SiteUid] <string> [-Page <long>] [-Max <long>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMSiteFilter cmdlet gets the site device filters
-(that the user can see with administrator role) of the site identified
-by the given site Uid
+
+The Get-DattoRMMSiteFilter cmdlet invokes the GET method of the /v2/site/{siteUid}/filters endpoint (Fetches the site device filters (that the user can see with administrator role) of the site identified by the given site Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMSiteFilter
+Get-DattoRMMSiteFilter -SiteUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a site Uid and gets data of the site
+Returns the result of the /v2/site/{siteUid}/filters endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMSiteFilter -SiteUID '123456789'
+Get-DattoRMMSiteFilter -SiteUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
 ```
 
-Gets data of the site's filters identified by the given site Id
+Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/filters endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMSiteFilter -SiteUID '123456789' -Page 2 -Max 5
+Get-DattoRMMSiteFilter -SiteUid '00000000-0000-0000-0000-000000000000' -AllResults
 ```
 
-Get the first defined number of items from the define page
+Returns every item from the /v2/site/{siteUid}/filters endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -SiteUID
-Gets data of a specific site identified by the given site Uid
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Page
-Return items starting from the defined page number
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 3
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Page
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Defines the page number to return, the first page is page 0
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SiteUid
+
+The UID of the site
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/site/{siteUid}/filters
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteFilter.html](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteFilter.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteFilter.html)

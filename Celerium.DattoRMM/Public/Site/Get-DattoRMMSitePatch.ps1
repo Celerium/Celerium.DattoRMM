@@ -1,81 +1,86 @@
 function Get-DattoRMMSitePatch {
 <#
     .SYNOPSIS
-        Gets patch data for devices in a given site UID
+        Fetches the patches of all devices in the site identified by the given site Uid
 
     .DESCRIPTION
-        The Get-DattoRMMSitePatch cmdlet gets patch data for devices in the
-        site identified by a given site Uid
+        The Get-DattoRMMSitePatch cmdlet invokes the GET method of the /v2/site/{siteUid}/patches endpoint (Fetches the patches of all devices in the site identified by the given site Uid)
 
-    .PARAMETER SiteUID
-        Gets patch data for a specific site Uid
+        Returns a paginated list of patches aggregated across the site's devices. When the optional installStatus parameter is omitted, a single patch may appear up to three times - once per bucket (INSTALLED/APPROVED_PENDING/NOT_APPROVED) it has devices in, each with its own totalDevices count.
 
-    .PARAMETER InstallStatus
-        Show patches with the given install status
-
-        Allowed Values:
-            'INSTALLED', 'APPROVED_PENDING', 'NOT_APPROVED'
+    .PARAMETER SiteUid
+        The UID of the site
 
     .PARAMETER Page
-        Return items starting from the defined page number
+        Defines the page number to return, the first page is page 0
 
     .PARAMETER Max
-        Return the first N items
+        Defines the number of items to return with each page, by default the maximum page size of the account is used
 
-        Allowed Value: 1-250
+    .PARAMETER InstallStatus
+        Returns only the patches with the defined install status
+
+        Allowed values:
+        'INSTALLED', 'APPROVED_PENDING', 'NOT_APPROVED'
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        Highly recommended to only use with filters to reduce API errors\timeouts
-
-    .EXAMPLE
-        Get-DattoRMMSitePatch -SiteUID '123456789'
-
-        Gets patch data for devices in the defined site UID
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMSitePatch -SiteUID '123456789' -InstallStatus 'INSTALLED' -Page 2 -Max 5
+        Get-DattoRMMSitePatch -SiteUid '00000000-0000-0000-0000-000000000000'
 
-        Gets the first defined number of items from the defined page for installed patches
+        Returns the result of the /v2/site/{siteUid}/patches endpoint
+
+    .EXAMPLE
+        Get-DattoRMMSitePatch -SiteUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
+
+        Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/patches endpoint
+
+    .EXAMPLE
+        Get-DattoRMMSitePatch -SiteUid '00000000-0000-0000-0000-000000000000' -AllResults
+
+        Returns every item from the /v2/site/{siteUid}/patches endpoint by requesting every page of the results
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/site/{siteUid}/patches
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSitePatch.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'GetSitePatch')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID,
+        [string]$SiteUid,
 
-        [Parameter( Mandatory = $false )]
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, [int64]::MaxValue)]
+        [int64]$Page,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Max,
+
+        [Parameter(Mandatory = $false)]
         [ValidateSet('INSTALLED', 'APPROVED_PENDING', 'NOT_APPROVED')]
         [string]$InstallStatus,
 
-        [Parameter( Mandatory = $false )]
-        [ValidateRange(0, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
 
-        [Parameter( Mandatory = $false)]
-        [ValidateRange(1, 250)]
-        [int]$Max = 250,
-
-        [Parameter( Mandatory = $false )]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -83,22 +88,20 @@ function Get-DattoRMMSitePatch {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID/patches"
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))/patches"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid'
 
-        $UriParameters = @{}
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
+        }
 
-        #Region     [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($InstallStatus) { $UriParameters['installStatus']   = $InstallStatus }
-        if ($Page)          { $UriParameters['page']            = $Page }
-        if ($Max)           { $UriParameters['max']             = $Max }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -UriFilter:$UriParameters -AllResults:$AllResults
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

@@ -1,88 +1,112 @@
 function Get-DattoRMMAccountAlert {
 <#
     .SYNOPSIS
-        Gets the account alerts
+        Fetches open alerts of the authenticated user's account / Fetches resolved alerts of the authenticated user's account
 
     .DESCRIPTION
-        The Get-DattoRMMAccountAlert cmdlet gets the account alerts
+        -AlertType Open - The Get-DattoRMMAccountAlert cmdlet invokes the GET method of the /v2/account/alerts/open endpoint (Fetches open alerts of the authenticated user's account)
 
-    .PARAMETER AlertType
-        Return items of a defined type
+        If the muted parameter is not provided, both muted and umuted alerts will be queried.
 
-        By default only open alerts are returned
+        -AlertType Resolved - The Get-DattoRMMAccountAlert cmdlet invokes the GET method of the /v2/account/alerts/resolved endpoint (Fetches resolved alerts of the authenticated user's account)
 
-        Allowed Values:
-            All
-            Resolved
-            Open
-
-    .PARAMETER Muted
-        Return items that are muted
+        If the muted parameter is not provided, both muted and umuted alerts will be queried.
 
     .PARAMETER Page
-        Return items starting from the defined page number
+        Defines the page number to return, the first page is page 0
 
     .PARAMETER Max
-        Return the first N items
+        Defines the number of items to return with each page, by default the maximum page size of the account is used
 
-        Allowed Value: 1-250
+    .PARAMETER Muted
+        Returns only the muted alerts (Datto RMM no longer supports muting alerts since the 8.9.0 release)
+
+    .PARAMETER AlertType
+        Defines which alerts are returned
+
+        Open = GET /v2/account/alerts/open
+        Resolved = GET /v2/account/alerts/resolved
+        All = every endpoint above, the results are returned one after the other
+
+        Default value: Open
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        Highly recommended to only use with filters to reduce API errors\timeouts
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
         Get-DattoRMMAccountAlert
 
-        Gets the first 250 open account alerts
+        Returns the result of the /v2/account/alerts/open endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAccountAlert -Page 1 -Max 10
+
+        Returns the second page (pages start at 0) of 10 items from the /v2/account/alerts/open endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAccountAlert -AllResults
+
+        Returns every item from the /v2/account/alerts/open endpoint by requesting every page of the results
 
     .EXAMPLE
         Get-DattoRMMAccountAlert -AlertType Resolved
 
-        Gets the first 250 resolved account alerts
+        Returns the result of the /v2/account/alerts/resolved endpoint
 
     .EXAMPLE
-        Get-DattoRMMAccountAlert -Page 2 -Max 5
+        Get-DattoRMMAccountAlert -AlertType Resolved -Page 1 -Max 10
 
-        Get the first defined number of items from the define page
+        Returns the second page (pages start at 0) of 10 items from the /v2/account/alerts/resolved endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAccountAlert -AlertType Resolved -AllResults
+
+        Returns every item from the /v2/account/alerts/resolved endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoRMMAccountAlert -AlertType All
+
+        Returns the results of every endpoint of the function, one after the other
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/account/alerts/open
+        Endpoint : GET /v2/account/alerts/resolved
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Account/Get-DattoRMMAccountAlert.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter( Mandatory = $false )]
-        [ValidateSet('All','Resolved','Open')]
-        [string]$AlertType = 'Open',
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter( Mandatory = $false )]
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Max,
+
+        [Parameter(Mandatory = $false)]
         [switch]$Muted,
 
-        [Parameter( Mandatory = $false )]
-        [ValidateRange(0, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('All', 'Open', 'Resolved')]
+        [string]$AlertType = 'Open',
 
-        [Parameter( Mandatory = $false)]
-        [ValidateRange(1, 250)]
-        [int]$Max = 250,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
 
-        [Parameter( Mandatory = $false )]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -90,52 +114,27 @@ function Get-DattoRMMAccountAlert {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($AlertType) {
-            'All'       { $ResourceUri = @("/account/alerts/resolved", "/account/alerts/open") }
-            'Resolved'  { $ResourceUri = "/account/alerts/resolved" }
-            'Open'      { $ResourceUri = "/account/alerts/open" }
+        $ResourceUris = switch ($AlertType) {
+            'All' { "/v2/account/alerts/open", "/v2/account/alerts/resolved" }
+            'Open' { "/v2/account/alerts/open" }
+            'Resolved' { "/v2/account/alerts/resolved" }
         }
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'AlertType'
 
-        $UriParameters = @{}
+        foreach ($ResourceUri in $ResourceUris) {
 
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($Page)  { $UriParameters['page']    = $Page }
-            if ($Max)   { $UriParameters['max']     = $Max }
-            if ($Muted) { $UriParameters['muted']   = $Muted }
-        }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($AlertType -eq 'All') {
-
-            $ReturnData = [System.Collections.Generic.List[object]]::new()
-            foreach ($Uri in $ResourceUri) {
-
-                $Data = Invoke-DattoRMMRequest -Method GET -ResourceURI $Uri -UriFilter $UriParameters -AllResults:$AllResults
-                foreach ($Item in $data.data) {
-                    $ReturnData.Add($Item) > $null
-                }
-
+            $InvokeParams = @{
+                Method      = 'GET'
+                ResourceURI = $ResourceUri
+                UriFilter   = $UriParameters
+                AllResults  = $AllResults
+                Raw         = $Raw
             }
 
-            return [PSCustomObject]@{
-                pageDetails = [PSCustomObject]@{
-                                'count'         = ($ReturnData | Measure-Object).Count
-                                'totalCount'    = $null
-                                'prevPageUrl'   = $null
-                                'nextPageUrl'   = $null
-                            }
-                data        = $ReturnData
-            }
+            Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        }
-        else{
-            return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+            Invoke-DattoRMMRequest @InvokeParams
+
         }
 
     }

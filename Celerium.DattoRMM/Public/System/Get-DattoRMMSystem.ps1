@@ -1,63 +1,74 @@
 function Get-DattoRMMSystem {
 <#
     .SYNOPSIS
-        Gets various DattoRMM system operation information
+        Fetches the system status (start date, status and version) / Fetches the pagination configurations / Fetches the request rate status for the authenticated user's account
 
     .DESCRIPTION
-        The Get-DattoRMMSystem cmdlet gets various DattoRMM
-        system operation information
+        Parameter set [ Status ] (-Status) - The Get-DattoRMMSystem cmdlet invokes the GET method of the /v2/system/status endpoint (Fetches the system status (start date, status and version))
+
+        An API access token is not necessary.
+
+        Parameter set [ Pagination ] (-Pagination) - The Get-DattoRMMSystem cmdlet invokes the GET method of the /v2/system/pagination endpoint (Fetches the pagination configurations)
+
+        Parameter set [ RequestRate ] (-RequestRate) - The Get-DattoRMMSystem cmdlet invokes the GET method of the /v2/system/request_rate endpoint (Fetches the request rate status for the authenticated user's account)
 
     .PARAMETER Status
-        Gets the system status (start date, status and version)
+        Uses the GET /v2/system/status endpoint (Fetches the system status (start date, status and version))
 
-    .PARAMETER RequestRate
-        Gets the request rate status for the authenticated user's account
+        This is the default, the switch is optional
 
     .PARAMETER Pagination
-        Gets the pagination configurations
+        Uses the GET /v2/system/pagination endpoint (Fetches the pagination configurations)
+
+    .PARAMETER RequestRate
+        Uses the GET /v2/system/request_rate endpoint (Fetches the request rate status for the authenticated user's account)
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
         Get-DattoRMMSystem
 
-        Gets the system status (start date, status and version)
-
-    .EXAMPLE
-        Get-DattoRMMSystem -RequestRate
-
-        Gets the request rate status for the authenticated user's account
+        Returns the result of the /v2/system/status endpoint
 
     .EXAMPLE
         Get-DattoRMMSystem -Pagination
 
-        Gets the pagination configurations
+        Returns the result of the /v2/system/pagination endpoint
+
+    .EXAMPLE
+        Get-DattoRMMSystem -RequestRate
+
+        Returns the result of the /v2/system/request_rate endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/system/status
+        Endpoint : GET /v2/system/pagination
+        Endpoint : GET /v2/system/request_rate
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/System/Get-DattoRMMSystem.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
     [CmdletBinding(DefaultParameterSetName = 'Status')]
-    Param (
+    param (
         [Parameter(Mandatory = $false, ParameterSetName = 'Status')]
         [switch]$Status,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'RequestRate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Pagination')]
+        [switch]$Pagination,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'RequestRate')]
         [switch]$RequestRate,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Pagination')]
-        [switch]$Pagination
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -66,17 +77,30 @@ function Get-DattoRMMSystem {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Status'        { $ResourceUri = "/system/status"        }
-            'RequestRate'   { $ResourceUri = "/system/request_rate"  }
-            'Pagination'    { $ResourceUri = "/system/pagination"    }
+            'Status' {
+                $ResourceUri = "/v2/system/status"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'Status', 'Pagination', 'RequestRate'
+            }
+            'Pagination' {
+                $ResourceUri = "/v2/system/pagination"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'Status', 'Pagination', 'RequestRate'
+            }
+            'RequestRate' {
+                $ResourceUri = "/v2/system/request_rate"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'Status', 'Pagination', 'RequestRate'
+            }
         }
 
-        #$UriParameters = @{}
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri #-UriFilter $UriParameters
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 

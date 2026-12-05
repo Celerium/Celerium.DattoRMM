@@ -4,50 +4,76 @@ function New-DattoRMMDeviceJob {
         Creates a quick job on the device identified by the given device Uid
 
     .DESCRIPTION
-        The New-DattoRMMDeviceJob cmdlet creates a quick job on
-        the device identified by the given device Uid
+        The New-DattoRMMDeviceJob cmdlet invokes the PUT method of the /v2/device/{deviceUid}/quickjob endpoint (Creates a quick job on the device identified by the given device Uid)
 
-    .PARAMETER DeviceUID
-        The UID of the device to create the quick job on
+        The quick job runs the defined component on the device
+
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER DeviceUid
+        The UID of the device
+
+    .PARAMETER JobName
+        The name of the quick job
+
+    .PARAMETER JobComponent
+        Job component request data
+
+        Accepts a hashtable with the following properties:
+        - componentUid (string) - Component UID. List of components for the account could be retrieved via account resource
+        - variables (array)
 
     .PARAMETER Data
-        JSON body
+        Defines the whole request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-DattoRMMRequest function
+        Used instead of the other body parameters
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        New-DattoRMMDeviceJob -DeviceUID 12345 -Data $JsonBody
+        New-DattoRMMDeviceJob -DeviceUid '00000000-0000-0000-0000-000000000000' -JobName 'Example' -JobComponent @{} -WhatIf
 
-        Creates a quick job on the device with the structured JSON object
+        Shows the PUT request to the /v2/device/{deviceUid}/quickjob endpoint without sending it
+
+    .EXAMPLE
+        New-DattoRMMDeviceJob -DeviceUid '00000000-0000-0000-0000-000000000000' -Data $Body -WhatIf
+
+        Shows the PUT request with the request body defined in $Body without sending it
 
     .NOTES
-        N/A
+        Endpoint : PUT /v2/device/{deviceUid}/quickjob
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Device/New-DattoRMMDeviceJob.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Parameters', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $true, ValueFromPipeline = $true )]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'Parameters')]
+        [ValidateNotNullOrEmpty()]
+        [string]$JobName,
 
+        [Parameter(Mandatory = $true, ParameterSetName = 'Parameters')]
+        [hashtable]$JobComponent,
+
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Data')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $ParameterData      = $FunctionName + '_Data' -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -55,14 +81,29 @@ function New-DattoRMMDeviceJob {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/device/$DeviceUID/quickjob"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $ParameterData -Value $Data -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/v2/device/$([System.Uri]::EscapeDataString($DeviceUid))/quickjob"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'JobName', 'JobComponent', 'Data'
+        if ($PSCmdlet.ParameterSetName -eq 'Data') { $HasData = $true; $RequestData = $Data }
+        else {
+            if ($PSBoundParameters.ContainsKey('JobName')) { $HasData = $true; $RequestData['jobName'] = $JobName }
+            if ($PSBoundParameters.ContainsKey('JobComponent')) { $HasData = $true; $RequestData['jobComponent'] = $JobComponent }
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method PUT -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'PUT'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PUT)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

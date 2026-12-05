@@ -1,168 +1,280 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Site
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteAlert.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteAlert.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMSiteAlert
 ---
 
 # Get-DattoRMMSiteAlert
 
 ## SYNOPSIS
-Gets the alerts of the site identified by the given site Uid
+
+Fetches the open alerts of the site identified by the given site Uid / Fetches the resolved alerts of the site identified by the given site Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMSiteAlert [[-AlertType] <String>] [-SiteUID] <String> [-Muted] [[-Page] <Int32>] [[-Max] <Int32>]
- [-AllResults] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMSiteAlert [-SiteUid] <string> [-Page <long>] [-Max <long>] [-Muted]
+ [-AlertType <string>] [-AllResults] [-Raw]
 ```
 
-## DESCRIPTION
-The Get-DattoRMMSiteAlert cmdlet gets the alerts of the site
-identified by the given site Uid
+## ALIASES
 
-By default only open alerts are returned
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+-AlertType Open - The Get-DattoRMMSiteAlert cmdlet invokes the GET method of the /v2/site/{siteUid}/alerts/open endpoint (Fetches the open alerts of the site identified by the given site Uid)
+
+If the muted parameter is not provided, both muted and umuted alerts will be queried.
+
+-AlertType Resolved - The Get-DattoRMMSiteAlert cmdlet invokes the GET method of the /v2/site/{siteUid}/alerts/resolved endpoint (Fetches the resolved alerts of the site identified by the given site Uid)
+
+If the muted parameter is not provided, both muted and umuted alerts will be queried.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMSiteAlert
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a site Uid and gets data of the site's alerts
+Returns the result of the /v2/site/{siteUid}/alerts/open endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMSiteAlert -SiteUID '123456789'
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
 ```
 
-Gets data for the specific site Uid
+Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/alerts/open endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMSiteAlert -SiteUID '123456789' -Page 2 -Max 5
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -AllResults
 ```
 
-Get the first defined number of items from the define page
+Returns every item from the /v2/site/{siteUid}/alerts/open endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved
+```
+
+Returns the result of the /v2/site/{siteUid}/alerts/resolved endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved -Page 1 -Max 10
+```
+
+Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/alerts/resolved endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -AlertType Resolved -AllResults
+```
+
+Returns every item from the /v2/site/{siteUid}/alerts/resolved endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-DattoRMMSiteAlert -SiteUid '00000000-0000-0000-0000-000000000000' -AlertType All
+```
+
+Returns the results of every endpoint of the function, one after the other
 
 ## PARAMETERS
 
 ### -AlertType
-Gets data of the specific alert type
 
-Allowed values:
-    'All'
-    'Resolved'
-    'Open'
+Defines which alerts are returned
 
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Open = GET /v2/site/{siteUid}/alerts/open
+Resolved = GET /v2/site/{siteUid}/alerts/resolved
+All = every endpoint above, the results are returned one after the other
 
-Required: False
-Position: 1
 Default value: Open
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SiteUID
-Gets data of the site's alerts identified by the given site Id
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Muted
-Gets data of muted alerts
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Page
-Return items starting from the defined page number
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 3
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Max
-Return the first N items
-
-Allowed Value: 1-250
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 4
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: Open
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -AllResults
-Returns all items from an endpoint
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Max
+
+Defines the number of items to return with each page, by default the maximum page size of the account is used
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Muted
+
+Returns only the muted alerts (Datto RMM no longer supports muting alerts since the 8.9.0 release)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Page
+
+Defines the page number to return, the first page is page 0
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SiteUid
+
+The UID of the site
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/site/{siteUid}/alerts/open
+Endpoint : GET /v2/site/{siteUid}/alerts/resolved
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteAlert.html](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteAlert.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteAlert.html)

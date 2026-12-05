@@ -48,6 +48,7 @@ function Remove-DattoRMMModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Destroy',SupportsShouldProcess, ConfirmImpact = 'None')]
     Param (
         [Parameter()]
+        [Alias('DattoRMMConfPath')]
         [string]$DattoRMMConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.DattoRMM"}else{".Celerium.DattoRMM"}) ),
 
         [Parameter()]
@@ -63,8 +64,8 @@ function Remove-DattoRMMModuleSettings {
             Remove-Item -Path $DattoRMMConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
 
             If ($AndVariables) {
-                Remove-DattoRMMApiKey
-                Remove-DattoRMMBaseUri
+                Remove-DattoRMMAPIKey
+                Remove-DattoRMMBaseURI
             }
 
             if ($WhatIfPreference -eq $false) {

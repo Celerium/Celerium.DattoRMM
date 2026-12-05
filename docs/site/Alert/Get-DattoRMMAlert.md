@@ -1,74 +1,113 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Alert
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMAlert
 ---
 
 # Get-DattoRMMAlert
 
 ## SYNOPSIS
-Gets data of the alert identified by the given alert Uid
+
+Fetches data of the alert identified by the given alert Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMAlert [-AlertUID] <String> [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMAlert [-AlertUid] <string> [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMAlert cmdlet gets data of the alert
-identified by the given alert Uid
+
+The Get-DattoRMMAlert cmdlet invokes the GET method of the /v2/alert/{alertUid} endpoint (Fetches data of the alert identified by the given alert Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMAlert
+Get-DattoRMMAlert -AlertUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a specific alert uid to get the alert data
-
-### EXAMPLE 2
-```powershell
-Get-DattoRMMAlert -AlertUID '123456789'
-```
-
-Gets the alert with the specific alert udi
+Returns the result of the /v2/alert/{alertUid} endpoint
 
 ## PARAMETERS
 
-### -AlertUID
-Gets alerts from a specific alert udi
+### -AlertUid
+
+The UID of the alert
 
 ```yaml
-Type: String
-Parameter Sets: (All)
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/alert/{alertUid}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html](https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Alert/Get-DattoRMMAlert.html)

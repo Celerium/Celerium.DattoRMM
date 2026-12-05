@@ -1,124 +1,194 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Device
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMDevice
 ---
 
 # Get-DattoRMMDevice
 
 ## SYNOPSIS
-Gets data of the device identified by the given device Uid
+
+Fetches data of the device identified by the given device Uid / Fetches data of the device identified by the given device Id / Fetches data of the device(s) identified by the given MAC address in format: XXXXXXXXXXXX
 
 ## SYNTAX
 
-### DeviceUID (Default)
-```powershell
-Get-DattoRMMDevice -DeviceUID <String> [<CommonParameters>]
+### ByDeviceUid (Default)
+
+```
+Get-DattoRMMDevice [-DeviceUid] <string> [-Raw]
 ```
 
-### DeviceID
-```powershell
-Get-DattoRMMDevice -DeviceID <String> [<CommonParameters>]
+### ById
+
+```
+Get-DattoRMMDevice [-DeviceId] <long> [-Raw]
 ```
 
-### DeviceMacAddress
-```powershell
-Get-DattoRMMDevice -MacAddress <String> [<CommonParameters>]
+### ByMacAddress
+
 ```
+Get-DattoRMMDevice [-MacAddress] <string> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoRMMDevice cmdlet gets data of the device
-identified by the given device Uid
+
+Parameter set [ ByDeviceUid ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/{deviceUid} endpoint (Fetches data of the device identified by the given device Uid)
+
+Parameter set [ ById ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/id/{deviceId} endpoint (Fetches data of the device identified by the given device Id)
+
+Parameter set [ ByMacAddress ] - The Get-DattoRMMDevice cmdlet invokes the GET method of the /v2/device/macAddress/{macAddress} endpoint (Fetches data of the device(s) identified by the given MAC address in format: XXXXXXXXXXXX)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMDevice
+Get-DattoRMMDevice -DeviceUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a device Uid and gets data of the device
+Returns the result of the /v2/device/{deviceUid} endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMDevice -DeviceID '123456789'
+Get-DattoRMMDevice -DeviceId 12345
 ```
 
-Gets data for the specific device Id
+Returns the result of the /v2/device/id/{deviceId} endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMDevice -MacAddress '00155DC07E1F'
+Get-DattoRMMDevice -MacAddress '001122334455'
 ```
 
-Gets data for the specific device mac address
+Returns the result of the /v2/device/macAddress/{macAddress} endpoint
 
 ## PARAMETERS
 
-### -DeviceUID
-Gets data of the device identified by the given device Uid
+### -DeviceId
+
+The ID of the device
 
 ```yaml
-Type: String
-Parameter Sets: DeviceUID
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- Id
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -DeviceID
-Gets data of the device identified by the given device Id
+### -DeviceUid
+
+The UID of the device
 
 ```yaml
-Type: String
-Parameter Sets: DeviceID
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- Uid
+ParameterSets:
+- Name: ByDeviceUid
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -MacAddress
-Gets data of the device(s) identified by the given MAC address
 
-Format: XXXXXXXXXXXX
+The MAC address of the device in the format XXXXXXXXXXXX
 
 ```yaml
-Type: String
-Parameter Sets: DeviceMacAddress
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByMacAddress
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/device/{deviceUid}
+Endpoint : GET /v2/device/id/{deviceId}
+Endpoint : GET /v2/device/macAddress/{macAddress}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html](https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevice.html)

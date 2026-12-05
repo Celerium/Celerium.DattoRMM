@@ -1,100 +1,110 @@
 function Get-DattoRMMAuditDevice {
 <#
     .SYNOPSIS
-        Gets audit data of the generic device identified the given device Uid
+        Fetches audit data of the generic device identified the given device Uid / Fetches audited software of the generic device identified the given device Uid / Fetches audit data of the generic device(s) identified the given MAC address in format: XXXXXXXXXXXX
 
     .DESCRIPTION
-        The Get-DattoRMMAuditDevice cmdlet gets audit data of the
-        generic device identified the given device Uid
+        Parameter set [ ByDeviceUid ] - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/{deviceUid} endpoint (Fetches audit data of the generic device identified the given device Uid)
 
-        The device class must be of type "device"
+        The device class must be of type "device".
 
-    .PARAMETER DeviceUID
-        Gets audit data of the generic device identified
-        the given device Uid
+        Parameter set [ Software ] (-Software) - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/{deviceUid}/software endpoint (Fetches audited software of the generic device identified the given device Uid)
 
-    .PARAMETER Software
-        Gets audited software of the generic device identified
-        the given device Uid
+        The device class must be of type "device".
 
-    .PARAMETER MacAddress
-        Gets audit data of the generic device(s) identified by the given
-        MAC address in format: XXXXXXXXXXXX
+        Parameter set [ ByMacAddress ] - The Get-DattoRMMAuditDevice cmdlet invokes the GET method of the /v2/audit/device/macAddress/{macAddress} endpoint (Fetches audit data of the generic device(s) identified the given MAC address in format: XXXXXXXXXXXX)
+
+        The device class must be of type "device".
+
+    .PARAMETER DeviceUid
+        The UID of the device
 
     .PARAMETER Page
-        Return items starting from the defined page number
+        Defines the page number to return, the first page is page 0
 
     .PARAMETER Max
-        Return the first N items
+        Defines the number of items to return with each page, by default the maximum page size of the account is used
 
-        Allowed Value: 1-250
+    .PARAMETER MacAddress
+        The MAC address of the device in the format XXXXXXXXXXXX
+
+    .PARAMETER Software
+        Uses the GET /v2/audit/device/{deviceUid}/software endpoint (Fetches audited software of the generic device identified the given device Uid)
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        Highly recommended to only use with filters to reduce API errors\timeouts
-
-    .EXAMPLE
-        Get-DattoRMMAuditDevice
-
-        Prompts for a specific device uid to get audit data from
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoRMMAuditDevice -DeviceUID '123456789'
+        Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000'
 
-        Returns audit data from the specific device uid
-
-    .EXAMPLE
-        Get-DattoRMMAuditDevice -DeviceUID '123456789' -Software
-
-        Returns software audit data from the specific device uid
+        Returns the result of the /v2/audit/device/{deviceUid} endpoint
 
     .EXAMPLE
-        Get-DattoRMMAuditDevice -MacAddress '00155DC07E1F'
+        Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software
 
-        Returns audit data from the specific device with the given MAC address
+        Returns the result of the /v2/audit/device/{deviceUid}/software endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software -Page 1 -Max 10
+
+        Returns the second page (pages start at 0) of 10 items from the /v2/audit/device/{deviceUid}/software endpoint
+
+    .EXAMPLE
+        Get-DattoRMMAuditDevice -DeviceUid '00000000-0000-0000-0000-000000000000' -Software -AllResults
+
+        Returns every item from the /v2/audit/device/{deviceUid}/software endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoRMMAuditDevice -MacAddress '001122334455'
+
+        Returns the result of the /v2/audit/device/macAddress/{macAddress} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/audit/device/{deviceUid}
+        Endpoint : GET /v2/audit/device/{deviceUid}/software
+        Endpoint : GET /v2/audit/device/macAddress/{macAddress}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Audit/Get-DattoRMMAuditDevice.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'DeviceOnly')]
-    Param (
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceOnly' )]
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceSoftware' )]
+    [CmdletBinding(DefaultParameterSetName = 'ByDeviceUid')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByDeviceUid')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Software')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$DeviceUID,
+        [string]$DeviceUid,
 
-        [Parameter( Mandatory = $false,  ParameterSetName = 'DeviceSoftware' )]
-        [switch]$Software,
-
-        [Parameter( Mandatory = $true, ParameterSetName = 'DeviceMacAddress' )]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByMacAddress')]
         [ValidateNotNullOrEmpty()]
         [string]$MacAddress,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'DeviceSoftware' )]
-        [ValidateRange(0, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Software')]
+        [ValidateRange(0, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'DeviceSoftware' )]
-        [ValidateRange(1, 250)]
-        [int]$Max = 250,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Software')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Max,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'DeviceSoftware' )]
-        [switch]$AllResults
+        [Parameter(Mandatory = $true, ParameterSetName = 'Software')]
+        [switch]$Software,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'Software')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -103,27 +113,31 @@ function Get-DattoRMMAuditDevice {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'DeviceOnly'        { $ResourceUri = "/audit/device/$DeviceUID" }
-            'DeviceSoftware'    { $ResourceUri = "/audit/device/$DeviceUID/software" }
-            'DeviceMacAddress'  { $ResourceUri = "/audit/device/macAddress/$MacAddress" }
-
+            'ByDeviceUid' {
+                $ResourceUri = "/v2/audit/device/$([System.Uri]::EscapeDataString($DeviceUid))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'Software'
+            }
+            'Software' {
+                $ResourceUri = "/v2/audit/device/$([System.Uri]::EscapeDataString($DeviceUid))/software"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'DeviceUid', 'Software'
+            }
+            'ByMacAddress' {
+                $ResourceUri = "/v2/audit/device/macAddress/$([System.Uri]::EscapeDataString($MacAddress))"
+                $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'MacAddress', 'Software'
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'DeviceSoftware') {
-            if ($Page)  { $UriParameters['page']    = $Page }
-            if ($Max)   { $UriParameters['max']     = $Max }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri -UriFilter:$UriParameters -AllResults:$AllResults
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 
