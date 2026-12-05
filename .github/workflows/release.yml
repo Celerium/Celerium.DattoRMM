@@ -1,0 +1,85 @@
+name: Release
+
+# Builds, tests, & publishes the module when this workflow is run manually
+# Add the PowerShell Gallery API key as the PSGALLERY_API_KEY repository secret to publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  release:
+    name: Build, test, & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Get the module version
+        run: |
+          $Version = (Import-PowerShellDataFile -Path ./Celerium.DattoRMM/Celerium.DattoRMM.psd1).ModuleVersion
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$Version") {
+            throw "The tag [ $env:GITHUB_REF_NAME ] does not match the manifest version [ v$Version ]"
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "MODULE_VERSION=$Version"
+
+      - name: Install prerequisites
+        run: ./build/Install-Prerequisites.ps1 -Verbose
+
+      - name: Build the module
+        run: ./build/Invoke-ModuleBuild.ps1 -Version $env:MODULE_VERSION
+
+      - name: Test the built module
+        run: ./build/Invoke-PesterTests.ps1 -Version $env:MODULE_VERSION -BuildTarget built
+
+      - name: Create the release archive
+        run: Compress-Archive -Path "./build/Celerium.DattoRMM/$env:MODULE_VERSION/*" -DestinationPath "./Celerium.DattoRMM-$env:MODULE_VERSION.zip"
+
+      - name: Publish to the PowerShell Gallery
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          if (-not $env:PSGALLERY_API_KEY) { throw 'The PSGALLERY_API_KEY secret is not set' }
+          $Published = $false
+          try {
+            $null = Find-Module -Name Celerium.DattoRMM -RequiredVersion $env:MODULE_VERSION -Repository PSGallery -ErrorAction Stop
+            $Published = $true
+          }
+          catch {
+            if ($_.FullyQualifiedErrorId -notlike 'NoMatchFound*' -and $_.Exception.Message -notmatch 'No match was found') { throw }
+          }
+          if ($Published) {
+            Write-Output "Celerium.DattoRMM $env:MODULE_VERSION is already published to the PowerShell Gallery"
+          }
+          else {
+            ./build/Publish-CeleriumModule.ps1 -Version $env:MODULE_VERSION -NuGetApiKey $env:PSGALLERY_API_KEY
+          }
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $Tag = "v$env:MODULE_VERSION"
+          gh release view $Tag *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Output "The release [ $Tag ] already exists"; exit 0 }
+          gh release create $Tag "./Celerium.DattoRMM-$env:MODULE_VERSION.zip" --target (git rev-parse HEAD) --title $Tag --generate-notes
+
+  changelog:
+    name: Update the changelog
+    needs: release
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/changelog.yml
+    with:
+      tag: ${{ github.ref_name }}
+    permissions:
+      contents: write
