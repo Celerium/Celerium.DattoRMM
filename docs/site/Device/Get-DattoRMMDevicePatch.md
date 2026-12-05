@@ -1,142 +1,221 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Device
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevicePatch.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevicePatch.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMDevicePatch
 ---
 
 # Get-DattoRMMDevicePatch
 
 ## SYNOPSIS
-Gets patch data of the device identified by the given device Uid
+
+Fetches the patches of the device identified by the given device Uid
 
 ## SYNTAX
 
-```powershell
-Get-DattoRMMDevicePatch [-DeviceUID] <String> [[-InstallStatus] <String>] [[-Page] <Int32>] [[-Max] <Int32>]
- [-AllResults] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoRMMDevicePatch [-DeviceUid] <string> [-Page <long>] [-Max <long>] [-InstallStatus <string>]
+ [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoRMMDevicePatch cmdlet gets patch data of the device
-identified by the given device Uid
+
+The Get-DattoRMMDevicePatch cmdlet invokes the GET method of the /v2/device/{deviceUid}/patches endpoint (Fetches the patches of the device identified by the given device Uid)
+
+Returns a paginated list of patches for the device.
+The optional installStatus parameter filters results by INSTALLED, APPROVED_PENDING or NOT_APPROVED.
+When omitted, all patches for the device are returned.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMDevicePatch -DeviceUID 123456789
+Get-DattoRMMDevicePatch -DeviceUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Gets all patch data for the device identified by the given device Uid
+Returns the result of the /v2/device/{deviceUid}/patches endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMDevicePatch -DeviceUID 123456789 -InstallStatus INSTALLED -Page 2 -Max 5
+Get-DattoRMMDevicePatch -DeviceUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
 ```
 
-Gets the first defined number of items from the defined page for installed patches
+Returns the second page (pages start at 0) of 10 items from the /v2/device/{deviceUid}/patches endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-DattoRMMDevicePatch -DeviceUid '00000000-0000-0000-0000-000000000000' -AllResults
+```
+
+Returns every item from the /v2/device/{deviceUid}/patches endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -DeviceUID
-Gets data of the device identified by the given device Uid
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -DeviceUid
+
+The UID of the device
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -InstallStatus
-Show patches with the given install status
 
-Allowed Values:
-    'INSTALLED', 'APPROVED_PENDING', 'NOT_APPROVED'
+Returns only the patches with the defined install status
 
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Page
-Return items starting from the defined page number
+Allowed values:
+'INSTALLED', 'APPROVED_PENDING', 'NOT_APPROVED'
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 3
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 4
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Page
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Defines the page number to return, the first page is page 0
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/device/{deviceUid}/patches
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevicePatch.html](https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevicePatch.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Device/Get-DattoRMMDevicePatch.html)

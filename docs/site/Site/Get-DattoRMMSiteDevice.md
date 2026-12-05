@@ -1,169 +1,293 @@
 ---
-external help file: Celerium.DattoRMM-help.xml
+document type: cmdlet
+external help file: Celerium.DattoRMM-Help.xml
 grand_parent: Site
+HelpUri: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteDevice.html
+Locale: en-US
 Module Name: Celerium.DattoRMM
-online version: https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteDevice.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoRMMSiteDevice
 ---
 
 # Get-DattoRMMSiteDevice
 
 ## SYNOPSIS
-Gets the devices records of the site identified by the given site Uid
+
+Fetches the devices records of the site identified by the given site Uid / Fetches the shortened devices records with network interface information of the site identified by the given site Uid
 
 ## SYNTAX
 
-### DeviceOnly (Default)
-```powershell
-Get-DattoRMMSiteDevice -SiteUID <String> [-FilterID <String>] [-Page <Int32>] [-Max <Int32>] [-AllResults]
- [<CommonParameters>]
+### Device (Default)
+
+```
+Get-DattoRMMSiteDevice [-SiteUid] <string> [-Page <long>] [-Max <long>] [-FilterId <long>]
+ [-AllResults] [-Raw]
 ```
 
-### DeviceNetworkInterface
-```powershell
-Get-DattoRMMSiteDevice -SiteUID <String> [-NetworkInterface] [-Page <Int32>] [-Max <Int32>] [-AllResults]
- [<CommonParameters>]
+### NetworkInterface
+
 ```
+Get-DattoRMMSiteDevice [-SiteUid] <string> -NetworkInterface [-Page <long>] [-Max <long>]
+ [-AllResults] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoRMMSiteDevice cmdlet gets the devices records of the
-site identified by the given site Uid
+
+Parameter set [ Device ] - The Get-DattoRMMSiteDevice cmdlet invokes the GET method of the /v2/site/{siteUid}/devices endpoint (Fetches the devices records of the site identified by the given site Uid)
+
+Parameter set [ NetworkInterface ] (-NetworkInterface) - The Get-DattoRMMSiteDevice cmdlet invokes the GET method of the /v2/site/{siteUid}/devices/network-interface endpoint (Fetches the shortened devices records with network interface information of the site identified by the given site Uid)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoRMMSiteDevice
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000'
 ```
 
-Prompts for a site Uid and gets data of the site
+Returns the result of the /v2/site/{siteUid}/devices endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoRMMSiteDevice -SiteUID '123456789'
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000' -Page 1 -Max 10
 ```
 
-Gets data for the specific site Id
+Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/devices endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoRMMAccountAlert -SiteUID '123456789' -Page 2 -Max 5
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000' -AllResults
 ```
 
-Get the first defined number of items from the define page
+Returns every item from the /v2/site/{siteUid}/devices endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000' -NetworkInterface
+```
+
+Returns the result of the /v2/site/{siteUid}/devices/network-interface endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000' -NetworkInterface -Page 1 -Max 10
+```
+
+Returns the second page (pages start at 0) of 10 items from the /v2/site/{siteUid}/devices/network-interface endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-DattoRMMSiteDevice -SiteUid '00000000-0000-0000-0000-000000000000' -NetworkInterface -AllResults
+```
+
+Returns every item from the /v2/site/{siteUid}/devices/network-interface endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -SiteUID
-Gets data of a specific site identified by the given site Uid
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: NetworkInterface
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Device
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Gets data of a specific site device identified by the given device Id
+### -FilterId
+
+Returns only the devices that match the defined device filter
 
 ```yaml
-Type: String
-Parameter Sets: DeviceOnly
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -NetworkInterface
-Gets the shortened devices records with network interface information
-of the site identified by the given site Uid
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: DeviceNetworkInterface
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Page
-Return items starting from the defined page number
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Device
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Max
-Return the first N items
 
-Allowed Value: 1-250
+Defines the number of items to return with each page, by default the maximum page size of the account is used
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 250
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: NetworkInterface
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Device
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -NetworkInterface
 
-Highly recommended to only use with filters to reduce API errors\timeouts
+Uses the GET /v2/site/{siteUid}/devices/network-interface endpoint (Fetches the shortened devices records with network interface information of the site identified by the given site Uid)
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: NetworkInterface
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Page
+
+Defines the page number to return, the first page is page 0
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: NetworkInterface
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Device
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (pageDetails & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SiteUid
+
+The UID of the site
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- Uid
+ParameterSets:
+- Name: NetworkInterface
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: Device
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v2/site/{siteUid}/devices
+Endpoint : GET /v2/site/{siteUid}/devices/network-interface
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteDevice.html](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteDevice.html)
-
-[https://zinfandel-api.centrastage.net/api/swagger-ui/index.html](https://zinfandel-api.centrastage.net/api/swagger-ui/index.html)
-
+- [](https://celerium.github.io/Celerium.DattoRMM/site/Site/Get-DattoRMMSiteDevice.html)

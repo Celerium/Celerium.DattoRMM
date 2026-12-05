@@ -1,80 +1,79 @@
 function Set-DattoRMMSiteVariable {
 <#
     .SYNOPSIS
-        Updates the site variable identified by the given
-        site Uid and variable Id
+        Updates the site variable identified by the given site Uid and variable Id
 
     .DESCRIPTION
-        The Set-DattoRMMSiteVariable cmdlet updates the site variable
-        identified by the given site Uid and variable Id
+        The Set-DattoRMMSiteVariable cmdlet invokes the POST method of the /v2/site/{siteUid}/variable/{variableId} endpoint (Updates the site variable identified by the given site Uid and variable Id)
 
-    .PARAMETER SiteUID
-        UID of the site
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
 
-    .PARAMETER VariableID
-        ID of the variable
+    .PARAMETER SiteUid
+        The UID of the site
+
+    .PARAMETER VariableId
+        The ID of the variable
 
     .PARAMETER Name
-        Name of the variable
+        Variable name
 
     .PARAMETER Value
-        Value of the variable
+        Variable value
 
     .PARAMETER Data
-        JSON body
+        Defines the whole request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-DattoRMMRequest function
+        Used instead of the other body parameters
 
-    .EXAMPLE
-        Set-DattoRMMSiteVariable -SiteUID 12345 -VariableID 12345 -Name 'NewVariableName' -Value 'NewVariableValue'
-
-        Updates the site variable with the defined data
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoRMMSiteVariable -Data $JsonBody
+        Set-DattoRMMSiteVariable -SiteUid '00000000-0000-0000-0000-000000000000' -VariableId 12345 -WhatIf
 
-        Updates the site variable with the structured JSON object
+        Shows the POST request to the /v2/site/{siteUid}/variable/{variableId} endpoint without sending it
+
+    .EXAMPLE
+        Set-DattoRMMSiteVariable -SiteUid '00000000-0000-0000-0000-000000000000' -VariableId 12345 -Data $Body -WhatIf
+
+        Shows the POST request with the request body defined in $Body without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/site/{siteUid}/variable/{variableId}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Set-DattoRMMSiteVariable.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'UpdateData', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Parameters', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID,
+        [string]$SiteUid,
 
-        [Parameter( Mandatory = $true )]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
         [ValidateNotNullOrEmpty()]
-        [int64]$VariableID,
+        [int64]$VariableId,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'Update' )]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
         [string]$Name,
 
-        [Parameter( Mandatory = $true, ParameterSetName = 'Update' )]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
         [string]$Value,
 
-        [Parameter( Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'UpdateData' )]
-        $Data
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Data')]
+        [object]$Data,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $ParameterData      = $FunctionName + '_Data' -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -82,27 +81,29 @@ function Set-DattoRMMSiteVariable {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID/variable/$VariableID"
+        $HasData = $false
+        $RequestData = @{}
 
-        #Region     [ Data Construction ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Update') {
-
-            $Data = [PSCustomObject]@{
-                name    = $Name
-                value   = $Value
-            }
-
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))/variable/$([System.Uri]::EscapeDataString($VariableId))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid', 'VariableId', 'Name', 'Value', 'Data'
+        if ($PSCmdlet.ParameterSetName -eq 'Data') { $HasData = $true; $RequestData = $Data }
+        else {
+            if ($PSBoundParameters.ContainsKey('Name')) { $HasData = $true; $RequestData['name'] = $Name }
+            if ($PSBoundParameters.ContainsKey('Value')) { $HasData = $true; $RequestData['value'] = $Value }
         }
 
-        #EndRegion  [ Data Construction ]
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $ParameterData -Value $Data -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

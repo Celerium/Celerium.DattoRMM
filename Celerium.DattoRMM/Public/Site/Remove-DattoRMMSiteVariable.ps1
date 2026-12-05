@@ -4,47 +4,49 @@ function Remove-DattoRMMSiteVariable {
         Deletes the site variable identified by the given site Uid and variable Id
 
     .DESCRIPTION
-        The Remove-DattoRMMSiteVariable cmdlet deletes the site variable
-        identified by the given site Uid and variable Id
+        The Remove-DattoRMMSiteVariable cmdlet invokes the DELETE method of the /v2/site/{siteUid}/variable/{variableId} endpoint (Deletes the site variable identified by the given site Uid and variable Id)
 
-    .PARAMETER SiteUID
-        UID of the site
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
 
-    .PARAMETER VariableID
-        ID of the variable
+    .PARAMETER SiteUid
+        The UID of the site
+
+    .PARAMETER VariableId
+        The ID of the variable
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Remove-DattoRMMSiteVariable -SiteUID 12345 -VariableID 12345
+        Remove-DattoRMMSiteVariable -SiteUid '00000000-0000-0000-0000-000000000000' -VariableId 12345 -WhatIf
 
-        Deletes the site variable identified by the given site Uid and variable Id
+        Shows the DELETE request to the /v2/site/{siteUid}/variable/{variableId} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /v2/site/{siteUid}/variable/{variableId}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Remove-DattoRMMSiteVariable.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Delete', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID,
+        [string]$SiteUid,
 
-        [Parameter( Mandatory = $true )]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
-        [int64]$VariableID
+        [int64]$VariableId,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -52,13 +54,20 @@ function Remove-DattoRMMSiteVariable {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID/variable/$VariableID"
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))/variable/$([System.Uri]::EscapeDataString($VariableId))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid', 'VariableId'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method DELETE -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

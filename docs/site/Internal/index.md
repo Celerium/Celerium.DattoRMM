@@ -6,14 +6,14 @@ has_children: true
 ## Internal - endpoint help & documentation
 
 {: .highlight }
-Some functions will handle more than one endpoint and the numbers below show the total endpoints **not** the total functions
+Some functions will handle more than one endpoint and the numbers below show the total endpoints **not** the total functions. Write endpoints (POST, PUT, PATCH, DELETE) change data in Datto, use `-WhatIf` to preview a request
 
-| **Method** | **Endpoint Count**  |
-|------------|---------------------|
-| DELETE     | 3       |
-| GET        | 7          |
-| PATCH      | 1        |
-| POST       | 3         |
-| PUT        | 1          |
+| **Method** | **Implemented** | **Total** |
+|------------|-----------------|-----------|
+| GET        | 9           | 9       |
+| POST       | 1           | 1       |
+| PUT        | 3           | 3       |
+| PATCH      | 0           | 0       |
+| DELETE     | 3           | 3       |
 
-Have a look around and if you would like to contribute please read over the [Contributing guide](https://github.com/Celerium/Celerium.DattoRMM/blob/master/.github/CONTRIBUTING.md)
+Have a look around and if you would like to contribute please read over the [Contributing guide](https://github.com/Celerium/Celerium.DattoRMM/blob/main/.github/CONTRIBUTING.md)

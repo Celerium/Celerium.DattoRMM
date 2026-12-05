@@ -4,35 +4,37 @@ function Reset-DattoRMMUserApiKey {
         Resets the authenticated user's API access and secret keys
 
     .DESCRIPTION
-        The Reset-DattoRMMUserApiKey cmdlet resets the authenticated user's
-        API access and secret keys
+        The Reset-DattoRMMUserApiKey cmdlet invokes the POST method of the /v2/user/resetApiKeys endpoint (Resets the authenticated user's API access and secret keys)
 
-        This will return the new access & secret keys
+        The current API keys stop working immediately. The new keys are returned & must be added with Add-DattoRMMAPIKey before any other request can be made
+
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Reset-DattoRMMUserApiKey
+        Reset-DattoRMMUserApiKey -WhatIf
 
-        Resets the authenticated user's API access and secret keys
-        and returns them to the console
+        Shows the POST request to the /v2/user/resetApiKeys endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/user/resetApiKeys
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/User/Reset-DattoRMMUserApiKey.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Reset', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param ()
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
+    )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -40,13 +42,20 @@ function Reset-DattoRMMUserApiKey {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/user/resetApiKeys"
+        $ResourceUri = "/v2/user/resetApiKeys"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

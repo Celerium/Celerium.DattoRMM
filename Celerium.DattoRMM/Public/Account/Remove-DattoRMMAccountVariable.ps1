@@ -1,42 +1,46 @@
 function Remove-DattoRMMAccountVariable {
 <#
     .SYNOPSIS
-        Deletes an account variable
+        Deletes the account variable identified by the given variable Id
 
     .DESCRIPTION
-        The Remove-DattoRMMAccountVariable cmdlet deletes an account variable
+        The Remove-DattoRMMAccountVariable cmdlet invokes the DELETE method of the /v2/account/variable/{variableId} endpoint (Deletes the account variable identified by the given variable Id)
 
-    .PARAMETER VariableID
-        ID of the variable
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER VariableId
+        The ID of the variable
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Remove-DattoRMMAccountVariable -VariableID 12345
+        Remove-DattoRMMAccountVariable -VariableId 12345 -WhatIf
 
-        Deletes the account variable with the defined Id
+        Shows the DELETE request to the /v2/account/variable/{variableId} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /v2/account/variable/{variableId}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Account/Remove-DattoRMMAccountVariable.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Delete', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Id')]
         [ValidateNotNullOrEmpty()]
-        [int64]$VariableID
+        [int64]$VariableId,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -44,13 +48,20 @@ function Remove-DattoRMMAccountVariable {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/account/variable/$VariableID"
+        $ResourceUri = "/v2/account/variable/$([System.Uri]::EscapeDataString($VariableId))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'VariableId'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method DELETE -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

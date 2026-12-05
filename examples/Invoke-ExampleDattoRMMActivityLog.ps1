@@ -1,93 +1,121 @@
 <#
-    .SYNOPSIS
-        Gets example data using the Celerium.DattoRMM module
+.NOTES
+    Copyright 1990-2027 Celerium
 
-    .DESCRIPTION
-        The Invoke-ExampleDattoRMMActivityLog script gets example
-        data using the various methods available to an endpoint
+    NAME: Invoke-ExampleDattoRMMActivityLog.ps1
+    Type: PowerShell
 
-        Unless the -Verbose parameter is used, no output is displayed while the script runs
+        AUTHOR:  David Schulte
+        DATE:    2026-11-21
+        EMAIL:   celerium@Celerium.org
 
-    .PARAMETER APIKey
-        Defines the APIKey used to authenticate to DattoRMM
+.SYNOPSIS
+    Returns the Datto RMM activity logs of the last days
 
-    .PARAMETER APISecretKey
-        Defines the APISecretKey used to authenticate to DattoRMM
+.DESCRIPTION
+    The Invoke-ExampleDattoRMMActivityLog script returns the device or user activity logs of
+    the last days & a count of the activities by category & action
 
-    .PARAMETER APIUri
-        Defines the base uri to use when making API calls
+    Every request is a read-only GET request
 
-    .EXAMPLE
-        .\Invoke-ExampleDattoRMMActivityLog.ps1
+    The base URI & API keys can be defined with the parameters, the Add-DattoRMMBaseURI &
+    Add-DattoRMMAPIKey cmdlets, a saved configuration (Export-DattoRMMModuleSettings), or the
+    DATTORMM_BASE_URI, DATTORMM_API_KEY, & DATTORMM_API_SECRET_KEY environment variables
 
-        Pulls example data using the various activity log function scripts to
-        test basic functionality of the API calls
+.PARAMETER BaseUri
+    The API (or web portal) url of the Datto RMM platform, such as https://zinfandel-api.centrastage.net
 
-        No progress information is sent to the console while the script is running
+.PARAMETER ApiKey
+    The Datto RMM API key
 
-    .NOTES
-        N/A
+.PARAMETER ApiSecretKey
+    The Datto RMM API secret key as a SecureString
 
-    .INPUTS
-        N/A
+.PARAMETER Days
+    The number of days to return the activity logs of
 
-    .OUTPUTS
-        Console
+    Default value: 1
 
-    .LINK
-        https://github.com/Celerium/Celerium.DattoRMM
+.PARAMETER Entity
+    The type of activity logs to return
+
+    Allowed values: 'device', 'user'
+
+    Default value: device
+
+.PARAMETER Size
+    The number of activity logs to return
+
+    Default value: 50
+
+.EXAMPLE
+    .\Invoke-ExampleDattoRMMActivityLog.ps1
+
+    Returns the device activity logs of the last day
+
+.EXAMPLE
+    .\Invoke-ExampleDattoRMMActivityLog.ps1 -Days 7 -Entity user -Size 100 -Verbose
+
+    Returns the last 100 user activity logs of the last 7 days
+
+.INPUTS
+    N/A
+
+.OUTPUTS
+    PSCustomObject
+
+.LINK
+    https://github.com/Celerium/Celerium.DattoRMM
 
 #>
 
-<############################################################################################
-                                        Code
-############################################################################################>
-#Requires -Version 3.0
-<# #Requires -Modules @{ ModuleName='Celerium.DattoRMM'; ModuleVersion='2.2.0' } #>
+#Requires -Version 5.1
+<# #Requires -Modules @{ ModuleName='Celerium.DattoRMM'; ModuleVersion='2.0.0' } #>
 
 #Region     [ Parameters ]
 
     [CmdletBinding()]
     param (
         [Parameter()]
-        [string]$APIKey,
+        [string]$BaseUri,
 
         [Parameter()]
-        [string]$APISecretKey,
+        [string]$ApiKey,
 
         [Parameter()]
-        [string]$APIUri
+        [securestring]$ApiSecretKey,
 
+        [Parameter()]
+        [ValidateRange(1, 365)]
+        [int]$Days = 1,
+
+        [Parameter()]
+        [ValidateSet('device', 'user')]
+        [string]$Entity = 'device',
+
+        [Parameter()]
+        [ValidateRange(1, 1000)]
+        [int]$Size = 50
     )
 
 #EndRegion  [ Parameters ]
 
     Write-Verbose ''
-    Write-Verbose "START - $(Get-Date -Format yyyy-MM-dd-HH:mm) - Using the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
+    Write-Verbose "START - $(Get-Date -Format yyyy-MM-dd-HH:mm)"
     Write-Verbose ''
     Write-Verbose " - (0/2) - $(Get-Date -Format MM-dd-HH:mm) - Setting up prerequisites"
 
 #Region     [ Prerequisites ]
 
-    $FunctionName   = $MyInvocation.MyCommand.Name -replace '.ps1' -replace '-','_'
-    $StepNumber     = 1
+    Import-Module Celerium.DattoRMM -MinimumVersion 2.0.0 -Verbose:$false
 
-    #Import-Module Celerium.DattoRMM -Verbose:$false
-
-    #Setting up DattoRMM APIKey & BaseURI
     try {
 
-        if ($APIKey -and $APISecretKey) {
-            Add-DattoRMMAPIKey -ApiKey $APIKey -ApiSecretKey $APISecretKey
-            Request-DattoRMMAccessToken
-        }
-        if([bool]$(Get-DattoRMMAPIKey -WarningAction SilentlyContinue) -eq $false) {
-            Throw "The DattoRMM API keys are not set. Run Add-DattoRMMAPIKey to set the API keys"
-        }
+        if ($BaseUri) { Add-DattoRMMBaseURI -BaseUri $BaseUri }
+        if ($ApiKey -and $ApiSecretKey) { Add-DattoRMMAPIKey -ApiKey $ApiKey -ApiSecretKeySecureString $ApiSecretKey }
 
-        if ($APIUri) { Add-DattoRMMBaseURI -BaseUri $APIUri }else{Add-DattoRMMBaseURI -DataCenter Zinfandel}
-        if([bool]$(Get-DattoRMMBaseURI -WarningAction SilentlyContinue) -eq $false) {
-            Throw "The DattoRMM API base URI is not set. Run Add-DattoRMMBaseURI to set the base URI"
+        if (-not (Get-DattoRMMBaseURI -WarningAction SilentlyContinue) -or -not (Get-DattoRMMAPIKey -WarningAction SilentlyContinue)) {
+            throw "The Datto RMM base uri or API keys are not set. Run Add-DattoRMMBaseURI & Add-DattoRMMAPIKey to set them"
         }
 
     }
@@ -96,33 +124,32 @@
         exit 1
     }
 
-
 #EndRegion  [ Prerequisites ]
 
-    Write-Verbose " - ($StepNumber/2) - $(Get-Date -Format MM-dd-HH:mm) - Find existing examples"
-    $StepNumber++
+    Write-Verbose " - (1/2) - $(Get-Date -Format MM-dd-HH:mm) - Getting the activity logs"
 
 #Region     [ Example Code ]
 
+    # The dates are converted to UTC by the module
     $Params = @{
-        Size    = 20..100 | Get-Random -Count 1
-        Order   = 'asc','desc' | Get-Random -Count 1
-        from    = (Get-Date).AddDays($(-7..-30 | Get-Random -Count 1)).ToString('yyyy-MM-ddTHH:mm:ssZ')
-        until   = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ssZ')
-        entities= 'device','user' | Get-Random -Count 1
+        From        = (Get-Date).AddDays(-$Days)
+        Until       = Get-Date
+        Entities    = $Entity
+        Order       = 'desc'
+        Size        = $Size
     }
 
-    $DattoRMMActivityLogReturn = (Get-DattoRMMActivityLog @Params).data
+    $Activities = @(Get-DattoRMMActivityLog @Params)
+
+    $Activities | Group-Object -Property category, action | Sort-Object -Property Count -Descending | ForEach-Object {
+        Write-Verbose "[ $($_.Count) ] $($_.Name)"
+    }
 
 #EndRegion  [ Example Code ]
 
-    #Helpful global troubleshooting variable
-    Set-Variable -Name "$($FunctionName)_Return" -Value $DattoRMMActivityLogReturn -Scope Global -Force
+    Write-Verbose " - (2/2) - $(Get-Date -Format MM-dd-HH:mm) - Done, found [ $($Activities.Count) ] activities"
 
-    $DattoRMMActivityLogReturn
-    $Params | Out-String
-
-    Write-Verbose " - ($StepNumber/2) - $(Get-Date -Format MM-dd-HH:mm) - Done"
+    $Activities
 
 Write-Verbose ''
 Write-Verbose "END - $(Get-Date -Format yyyy-MM-dd-HH:mm)"

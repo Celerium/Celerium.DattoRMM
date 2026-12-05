@@ -4,84 +4,89 @@ function Set-DattoRMMSite {
         Updates the site identified by the given site Uid
 
     .DESCRIPTION
-        The Set-DattoRMMSite cmdlet updates the site
-        identified by the given site Uid
+        The Set-DattoRMMSite cmdlet invokes the POST method of the /v2/site/{siteUid} endpoint (Updates the site identified by the given site Uid)
 
-    .PARAMETER SiteUID
-        UID of the site
+        This is a write function. It changes data in Datto RMM. Use -WhatIf to see the request without sending it
+
+    .PARAMETER SiteUid
+        The UID of the site
 
     .PARAMETER Name
-        Name of the site
+        The name of the item
 
     .PARAMETER Description
-        Description of the site
+        The description of the site
 
-    .PARAMETER Note
-        Note for the site
+    .PARAMETER Notes
+        The notes of the site
 
     .PARAMETER OnDemand
-        Is the site OnDemand
+        Creates an on-demand site
 
-        By default, if this switch is not specified, the site with be set to managed
+    .PARAMETER SplashtopAutoInstall
+        Installs Splashtop automatically on the devices of the site
 
     .PARAMETER Data
-        JSON body
+        Defines the whole request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-DattoRMMRequest function
+        Used instead of the other body parameters
 
-    .EXAMPLE
-        Set-DattoRMMSite -SiteID 12345 -Name 'NewSiteName' -Description 'NewDescription'
-
-        Updates the site with the defined data
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoRMMSite -Data $JsonBody
+        Set-DattoRMMSite -SiteUid '00000000-0000-0000-0000-000000000000' -Name 'Example' -WhatIf
 
-        Updates the site with the structured JSON object
+        Shows the POST request to the /v2/site/{siteUid} endpoint without sending it
+
+    .EXAMPLE
+        Set-DattoRMMSite -SiteUid '00000000-0000-0000-0000-000000000000' -Data $Body -WhatIf
+
+        Shows the POST request with the request body defined in $Body without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /v2/site/{siteUid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Site/Set-DattoRMMSite.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'UpdateData', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter( Mandatory = $true )]
+    [CmdletBinding(DefaultParameterSetName = 'Parameters', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Parameters')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Data')]
+        [Alias('Uid')]
         [ValidateNotNullOrEmpty()]
-        [string]$SiteUID,
+        [string]$SiteUid,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Parameters')]
         [ValidateNotNullOrEmpty()]
         [string]$Name,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
         [string]$Description,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
-        [ValidateNotNullOrEmpty()]
-        [string]$Note,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [Alias('Note')]
+        [string]$Notes,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Update' )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
         [switch]$OnDemand,
 
-        [Parameter( Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'UpdateData' )]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'Parameters')]
+        [switch]$SplashtopAutoInstall,
 
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Data')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $FunctionName + '_Parameters'      -replace '-','_'
-        $ParameterData      = $FunctionName + '_Data' -replace '-','_'
-        $QueryParameterName = $FunctionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -89,29 +94,32 @@ function Set-DattoRMMSite {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/site/$SiteUID"
+        $HasData = $false
+        $RequestData = @{}
 
-        #Region     [ Data Construction ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Update') {
-
-            $Data = [PSCustomObject]@{
-                name        = $Name
-                description = $Description
-                note        = $Note
-                onDemand    = $OnDemand.IsPresent
-            }
-
+        $ResourceUri = "/v2/site/$([System.Uri]::EscapeDataString($SiteUid))"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters -Exclude 'SiteUid', 'Name', 'Description', 'Notes', 'OnDemand', 'SplashtopAutoInstall', 'Data'
+        if ($PSCmdlet.ParameterSetName -eq 'Data') { $HasData = $true; $RequestData = $Data }
+        else {
+            if ($PSBoundParameters.ContainsKey('Name')) { $HasData = $true; $RequestData['name'] = $Name }
+            if ($PSBoundParameters.ContainsKey('Description')) { $HasData = $true; $RequestData['description'] = $Description }
+            if ($PSBoundParameters.ContainsKey('Notes')) { $HasData = $true; $RequestData['notes'] = $Notes }
+            if ($PSBoundParameters.ContainsKey('OnDemand')) { $HasData = $true; $RequestData['onDemand'] = $OnDemand.IsPresent }
+            if ($PSBoundParameters.ContainsKey('SplashtopAutoInstall')) { $HasData = $true; $RequestData['splashtopAutoInstall'] = $SplashtopAutoInstall.IsPresent }
         }
 
-        #EndRegion  [ Data Construction ]
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $ParameterData -Value $Data -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-DattoRMMRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            Invoke-DattoRMMRequest @InvokeParams
         }
 
     }

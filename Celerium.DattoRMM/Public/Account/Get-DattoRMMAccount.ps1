@@ -1,33 +1,36 @@
 function Get-DattoRMMAccount {
 <#
     .SYNOPSIS
-        Gets the authenticated user's account data.
+        Fetches the authenticated user's account data
 
     .DESCRIPTION
-        The Get-DattoRMMAccount cmdlet gets the authenticated
-        user's account data
+        The Get-DattoRMMAccount cmdlet invokes the GET method of the /v2/account endpoint (Fetches the authenticated user's account data)
+
+    .PARAMETER Raw
+        Returns the full API response (pageDetails & data) instead of only the data
 
     .EXAMPLE
         Get-DattoRMMAccount
 
-        Gets the authenticated user's account data
+        Returns the result of the /v2/account endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v2/account
 
     .LINK
         https://celerium.github.io/Celerium.DattoRMM/site/Account/Get-DattoRMMAccount.html
-
-    .LINK
-        https://zinfandel-api.centrastage.net/api/swagger-ui/index.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param ()
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
+    )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -35,9 +38,19 @@ function Get-DattoRMMAccount {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/account"
+        $ResourceUri = "/v2/account"
+        $UriParameters = Get-DattoRMMUriParameter -BoundParameter $PSBoundParameters
 
-        return Invoke-DattoRMMRequest -Method GET -ResourceURI $ResourceUri
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        Invoke-DattoRMMRequest @InvokeParams
 
     }
 
