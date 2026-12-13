@@ -21,13 +21,13 @@ Sets the base URI for the Datto RMM API connection
 ### PreDefinedUri (Default)
 
 ```
-Add-DattoRMMBaseURI -DataCenter <string> [-BaseApiUri <string>]
+Add-DattoRMMBaseURI -DataCenter <string> [-BaseApiUri <string>] [<CommonParameters>]
 ```
 
 ### CustomUri
 
 ```
-Add-DattoRMMBaseURI [-BaseUri] <string> [-BaseApiUri <string>]
+Add-DattoRMMBaseURI [-BaseUri] <string> [-BaseApiUri <string>] [<CommonParameters>]
 ```
 
 ## ALIASES

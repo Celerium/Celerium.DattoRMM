@@ -21,7 +21,7 @@ Fetches audit data of the printer identified the given device Uid
 ### __AllParameterSets
 
 ```
-Get-DattoRMMAuditPrint [-DeviceUid] <string> [-Raw]
+Get-DattoRMMAuditPrint [-DeviceUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

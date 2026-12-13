@@ -21,7 +21,7 @@ Shows the Datto RMM base URI
 ### Index (Default)
 
 ```
-Get-DattoRMMBaseURI [-AndApiUri]
+Get-DattoRMMBaseURI [-AndApiUri] [<CommonParameters>]
 ```
 
 ## ALIASES

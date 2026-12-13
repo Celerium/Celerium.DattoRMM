@@ -21,7 +21,7 @@ Test the Datto RMM API keys
 ### Test (Default)
 
 ```
-Test-DattoRMMAPIKey [[-BaseUri] <string>]
+Test-DattoRMMAPIKey [[-BaseUri] <string>] [<CommonParameters>]
 ```
 
 ## ALIASES

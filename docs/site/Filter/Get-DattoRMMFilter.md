@@ -22,6 +22,7 @@ Fetches the default device filters / Fetches the custom device filters for the u
 
 ```
 Get-DattoRMMFilter [[-Page] <long>] [[-Max] <long>] [[-FilterType] <string>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

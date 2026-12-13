@@ -6,7 +6,7 @@ function Get-DattoRMMDevicePatchPolicy {
     .DESCRIPTION
         The Get-DattoRMMDevicePatchPolicy cmdlet invokes the GET method of the /v2/device/{deviceUid}/policies/patch-management endpoint (Fetches the patch-management policies of the device identified by the given device Uid)
 
-        Returns a paginated list of patch policies associated with the device, with each policy grouped into scope, schedule, power, approval and rebootBehavior sections.
+        Returns a paginated list of patch policies associated with the device, with each policy grouped into scope, schedule, power, approval and rebootBehavior sections. If the device's site overrides an account policy, the site override is returned.
 
     .PARAMETER DeviceUid
         The UID of the device

@@ -18,7 +18,7 @@
     # -- MINOR version when you add functionality in a backwards-compatible manner, and
     # -- PATCH version when you make backwards-compatible bug fixes.
 
-    ModuleVersion = '2.0.0'
+    ModuleVersion = '2.1.0'
 
     # ID used to uniquely identify this module
     GUID = 'c1238a55-dc4c-4069-93b5-bab2d3690076'
@@ -110,6 +110,7 @@
                     'Public/Device/Get-DattoRMMDevicePatchPolicy.ps1',
                     'Public/Device/Move-DattoRMMDevice.ps1',
                     'Public/Device/New-DattoRMMDeviceJob.ps1',
+                    'Public/Device/New-DattoRMMDevicePatchNow.ps1',
                     'Public/Device/Set-DattoRMMDeviceUDF.ps1',
                     'Public/Device/Set-DattoRMMDeviceWarranty.ps1',
                     'Public/Filter/Get-DattoRMMFilter.ps1',
@@ -177,6 +178,7 @@
         'Move-DattoRMMDevice',
         'New-DattoRMMAccountVariable',
         'New-DattoRMMDeviceJob',
+        'New-DattoRMMDevicePatchNow',
         'New-DattoRMMSite',
         'New-DattoRMMSiteVariable',
         'Remove-DattoRMMAPIKey',

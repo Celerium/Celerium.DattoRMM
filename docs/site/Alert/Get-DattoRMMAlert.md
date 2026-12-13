@@ -21,7 +21,7 @@ Fetches data of the alert identified by the given alert Uid
 ### __AllParameterSets
 
 ```
-Get-DattoRMMAlert [-AlertUid] <string> [-Raw]
+Get-DattoRMMAlert [-AlertUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

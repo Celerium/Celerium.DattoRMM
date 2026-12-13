@@ -21,19 +21,19 @@ Fetches data of the device identified by the given device Uid / Fetches data of 
 ### ByDeviceUid (Default)
 
 ```
-Get-DattoRMMDevice [-DeviceUid] <string> [-Raw]
+Get-DattoRMMDevice [-DeviceUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-DattoRMMDevice [-DeviceId] <long> [-Raw]
+Get-DattoRMMDevice [-DeviceId] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ByMacAddress
 
 ```
-Get-DattoRMMDevice [-MacAddress] <string> [-Raw]
+Get-DattoRMMDevice [-MacAddress] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Fetches the variables of the site identified by the given site Uid
 
 ```
 Get-DattoRMMSiteVariable [-SiteUid] <string> [-Page <long>] [-Max <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

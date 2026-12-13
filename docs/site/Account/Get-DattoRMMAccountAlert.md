@@ -22,7 +22,7 @@ Fetches open alerts of the authenticated user's account / Fetches resolved alert
 
 ```
 Get-DattoRMMAccountAlert [[-Page] <long>] [[-Max] <long>] [[-AlertType] <string>] [-Muted]
- [-AllResults] [-Raw]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

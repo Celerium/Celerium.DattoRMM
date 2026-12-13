@@ -22,7 +22,7 @@ Fetches the open alerts of the device identified by the given device Uid / Fetch
 
 ```
 Get-DattoRMMDeviceAlert [-DeviceUid] <string> [-Page <long>] [-Max <long>] [-Muted]
- [-AlertType <string>] [-AllResults] [-Raw]
+ [-AlertType <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

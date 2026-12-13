@@ -22,7 +22,7 @@ Fetches the patches of all devices in the site identified by the given site Uid
 
 ```
 Get-DattoRMMSitePatch [-SiteUid] <string> [-Page <long>] [-Max <long>] [-InstallStatus <string>]
- [-AllResults] [-Raw]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

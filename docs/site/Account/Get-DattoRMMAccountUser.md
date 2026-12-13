@@ -21,7 +21,7 @@ Fetches the authentication users records of the authenticated user's account
 ### __AllParameterSets
 
 ```
-Get-DattoRMMAccountUser [[-Page] <long>] [[-Max] <long>] [-AllResults] [-Raw]
+Get-DattoRMMAccountUser [[-Page] <long>] [[-Max] <long>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

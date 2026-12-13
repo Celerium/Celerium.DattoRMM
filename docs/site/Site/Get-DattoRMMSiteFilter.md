@@ -22,6 +22,7 @@ Fetches the site device filters (that the user can see with administrator role) 
 
 ```
 Get-DattoRMMSiteFilter [-SiteUid] <string> [-Page <long>] [-Max <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

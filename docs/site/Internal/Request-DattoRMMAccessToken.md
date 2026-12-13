@@ -22,7 +22,7 @@ Requests an OAuth access token from the Datto RMM API
 
 ```
 Request-DattoRMMAccessToken [[-BaseUri] <string>] [[-ApiKey] <string>] [[-ApiSecretKey] <string>]
- [-Force]
+ [-Force] [<CommonParameters>]
 ```
 
 ## ALIASES

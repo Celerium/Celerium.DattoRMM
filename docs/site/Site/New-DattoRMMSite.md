@@ -23,12 +23,13 @@ Creates a new site in the authenticated user's account
 ```
 New-DattoRMMSite -Name <string> [-Description <string>] [-Notes <string>] [-OnDemand]
  [-SplashtopAutoInstall] [-ProxySettings <hashtable>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### Data
 
 ```
-New-DattoRMMSite -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-DattoRMMSite -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

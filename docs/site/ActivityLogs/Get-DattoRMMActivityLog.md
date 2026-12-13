@@ -24,7 +24,7 @@ Fetches the activity logs
 Get-DattoRMMActivityLog [[-Size] <long>] [[-Order] <string>] [[-SearchAfter] <string[]>]
  [[-Page] <string>] [[-From] <datetime>] [[-Until] <datetime>] [[-Entities] <string[]>]
  [[-Categories] <string[]>] [[-Actions] <string[]>] [[-SiteIds] <long[]>] [[-UserIds] <long[]>]
- [[-SearchQuery] <string>] [-AllResults] [-Raw]
+ [[-SearchQuery] <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

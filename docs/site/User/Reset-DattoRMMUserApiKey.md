@@ -21,7 +21,7 @@ Resets the authenticated user's API access and secret keys
 ### __AllParameterSets
 
 ```
-Reset-DattoRMMUserApiKey [-Raw] [-WhatIf] [-Confirm]
+Reset-DattoRMMUserApiKey [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

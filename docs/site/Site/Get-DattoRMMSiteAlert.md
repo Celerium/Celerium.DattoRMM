@@ -22,7 +22,7 @@ Fetches the open alerts of the site identified by the given site Uid / Fetches t
 
 ```
 Get-DattoRMMSiteAlert [-SiteUid] <string> [-Page <long>] [-Max <long>] [-Muted]
- [-AlertType <string>] [-AllResults] [-Raw]
+ [-AlertType <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

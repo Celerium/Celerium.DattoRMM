@@ -21,7 +21,7 @@ Fetches settings of the site identified by the given site Uid
 ### __AllParameterSets
 
 ```
-Get-DattoRMMSiteSetting [-SiteUid] <string> [-Raw]
+Get-DattoRMMSiteSetting [-SiteUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

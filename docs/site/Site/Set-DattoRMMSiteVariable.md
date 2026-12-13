@@ -22,14 +22,14 @@ Updates the site variable identified by the given site Uid and variable Id
 
 ```
 Set-DattoRMMSiteVariable [-SiteUid] <string> [-VariableId] <long> [-Name <string>] [-Value <string>]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 Set-DattoRMMSiteVariable [-SiteUid] <string> [-VariableId] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

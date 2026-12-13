@@ -22,6 +22,7 @@ Moves a device from one site to another site
 
 ```
 Move-DattoRMMDevice [-DeviceUid] <string> [-SiteUid] <string> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

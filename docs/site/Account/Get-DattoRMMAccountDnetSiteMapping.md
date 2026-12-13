@@ -22,6 +22,7 @@ Fetches the sites records with its mapped dnet network id for the authenticated 
 
 ```
 Get-DattoRMMAccountDnetSiteMapping [[-Page] <long>] [[-Max] <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

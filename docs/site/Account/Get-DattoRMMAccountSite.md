@@ -22,6 +22,7 @@ Fetches the site records of the authenticated user's account
 
 ```
 Get-DattoRMMAccountSite [[-Page] <long>] [[-Max] <long>] [[-SiteName] <string>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

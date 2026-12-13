@@ -22,13 +22,14 @@ Updates the account variable identified by the given variable Id
 
 ```
 Set-DattoRMMAccountVariable [-VariableId] <long> [-Name <string>] [-Value <string>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 Set-DattoRMMAccountVariable [-VariableId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

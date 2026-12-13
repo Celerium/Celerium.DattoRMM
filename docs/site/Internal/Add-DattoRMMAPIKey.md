@@ -21,13 +21,13 @@ Sets the API key & secret key used to authenticate all API calls
 ### AsPlainText (Default)
 
 ```
-Add-DattoRMMAPIKey [-ApiKey] <string> [[-ApiSecretKey] <string>]
+Add-DattoRMMAPIKey [-ApiKey] <string> [[-ApiSecretKey] <string>] [<CommonParameters>]
 ```
 
 ### AsSecureString
 
 ```
-Add-DattoRMMAPIKey [-ApiKey] <string> -ApiSecretKeySecureString <securestring>
+Add-DattoRMMAPIKey [-ApiKey] <string> -ApiSecretKeySecureString <securestring> [<CommonParameters>]
 ```
 
 ## ALIASES

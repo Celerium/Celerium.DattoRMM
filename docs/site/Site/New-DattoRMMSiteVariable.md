@@ -22,13 +22,14 @@ Creates a site variable in the site identified by the given site Uid
 
 ```
 New-DattoRMMSiteVariable [-SiteUid] <string> [-Name <string>] [-Value <string>] [-Masked] [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 New-DattoRMMSiteVariable [-SiteUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

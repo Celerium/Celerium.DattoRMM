@@ -22,14 +22,14 @@ Fetches the devices records of the site identified by the given site Uid / Fetch
 
 ```
 Get-DattoRMMSiteDevice [-SiteUid] <string> [-Page <long>] [-Max <long>] [-FilterId <long>]
- [-AllResults] [-Raw]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### NetworkInterface
 
 ```
 Get-DattoRMMSiteDevice [-SiteUid] <string> -NetworkInterface [-Page <long>] [-Max <long>]
- [-AllResults] [-Raw]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -12,7 +12,7 @@ Some functions will handle more than one endpoint and the numbers below show the
 |------------|-----------------|-----------|
 | GET        | 7           | 7       |
 | POST       | 2           | 2       |
-| PUT        | 2           | 2       |
+| PUT        | 3           | 3       |
 | PATCH      | 0           | 0       |
 | DELETE     | 0           | 0       |
 

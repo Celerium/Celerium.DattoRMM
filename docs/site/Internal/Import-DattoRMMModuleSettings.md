@@ -22,7 +22,7 @@ Imports the DattoRMM BaseURI, API, & JSON configuration information to the curre
 
 ```
 Import-DattoRMMModuleSettings [[-DattoRMMConfigPath] <string>] [[-DattoRMMConfigFile] <string>]
- [-SkipRequestToken]
+ [-SkipRequestToken] [<CommonParameters>]
 ```
 
 ## ALIASES
