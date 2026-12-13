@@ -2,8 +2,8 @@ name: Changelog
 
 # Adds the notes of a published release to CHANGELOG.md on the default branch
 #
-# Runs when a release is published in the GitHub UI, & is called by release.yml after it creates
-# the release of a version tag (a release created by the GITHUB_TOKEN does not trigger other workflows)
+# Runs when a release is published in the GitHub UI, & is called by release.yml after publishing
+# (a release created by the GITHUB_TOKEN does not trigger other workflows)
 #
 # When the release has no notes, GitHub generates them from the merged pull requests & commits
 
