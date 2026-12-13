@@ -21,20 +21,20 @@ Fetches audit data of the generic device identified the given device Uid / Fetch
 ### ByDeviceUid (Default)
 
 ```
-Get-DattoRMMAuditDevice [-DeviceUid] <string> [-Raw]
+Get-DattoRMMAuditDevice [-DeviceUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ### Software
 
 ```
 Get-DattoRMMAuditDevice [-DeviceUid] <string> -Software [-Page <long>] [-Max <long>] [-AllResults]
- [-Raw]
+ [-Raw] [<CommonParameters>]
 ```
 
 ### ByMacAddress
 
 ```
-Get-DattoRMMAuditDevice [-MacAddress] <string> [-Raw]
+Get-DattoRMMAuditDevice [-MacAddress] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

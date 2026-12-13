@@ -22,13 +22,13 @@ Updates the site identified by the given site Uid
 
 ```
 Set-DattoRMMSite [-SiteUid] <string> -Name <string> [-Description <string>] [-Notes <string>]
- [-OnDemand] [-SplashtopAutoInstall] [-Raw] [-WhatIf] [-Confirm]
+ [-OnDemand] [-SplashtopAutoInstall] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
-Set-DattoRMMSite [-SiteUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-DattoRMMSite [-SiteUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

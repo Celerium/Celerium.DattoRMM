@@ -21,19 +21,19 @@ Fetches job results of the job identified by the job Uid for device identified b
 ### Result (Default)
 
 ```
-Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> [-Raw]
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ### StdOut
 
 ```
-Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdOut [-Raw]
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdOut [-Raw] [<CommonParameters>]
 ```
 
 ### StdErr
 
 ```
-Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdErr [-Raw]
+Get-DattoRMMJobResult [-JobUid] <string> [-DeviceUid] <string> -StdErr [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,13 +22,14 @@ Creates a quick job on the device identified by the given device Uid
 
 ```
 New-DattoRMMDeviceJob [-DeviceUid] <string> -JobName <string> -JobComponent <hashtable> [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 New-DattoRMMDeviceJob [-DeviceUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

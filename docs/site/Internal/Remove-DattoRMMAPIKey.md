@@ -21,7 +21,7 @@ Removes the API key, secret key, & access token from the global variables
 ### Destroy (Default)
 
 ```
-Remove-DattoRMMAPIKey [-WhatIf] [-Confirm]
+Remove-DattoRMMAPIKey [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

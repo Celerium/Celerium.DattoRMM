@@ -22,6 +22,7 @@ Fetches the account variables
 
 ```
 Get-DattoRMMAccountVariable [[-Page] <long>] [[-Max] <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

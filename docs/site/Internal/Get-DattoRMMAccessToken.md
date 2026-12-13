@@ -21,7 +21,7 @@ Gets the cached Datto RMM access token
 ### Index (Default)
 
 ```
-Get-DattoRMMAccessToken
+Get-DattoRMMAccessToken [<CommonParameters>]
 ```
 
 ## ALIASES

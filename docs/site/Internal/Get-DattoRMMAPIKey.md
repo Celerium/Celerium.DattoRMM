@@ -21,7 +21,7 @@ Gets the Datto RMM API key & secret key
 ### Index (Default)
 
 ```
-Get-DattoRMMAPIKey [-AsPlainText]
+Get-DattoRMMAPIKey [-AsPlainText] [<CommonParameters>]
 ```
 
 ## ALIASES

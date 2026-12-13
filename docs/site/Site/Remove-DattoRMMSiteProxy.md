@@ -21,7 +21,7 @@ Deletes site proxy settings for the site identified by the given site Uid
 ### __AllParameterSets
 
 ```
-Remove-DattoRMMSiteProxy [-SiteUid] <string> [-Raw] [-WhatIf] [-Confirm]
+Remove-DattoRMMSiteProxy [-SiteUid] <string> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

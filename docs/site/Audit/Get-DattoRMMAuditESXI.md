@@ -21,7 +21,7 @@ Fetches audit data of the ESXi host identified the given device Uid
 ### __AllParameterSets
 
 ```
-Get-DattoRMMAuditESXI [-DeviceUid] <string> [-Raw]
+Get-DattoRMMAuditESXI [-DeviceUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

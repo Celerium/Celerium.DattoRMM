@@ -22,13 +22,14 @@ Sets the warranty of a device identified by the given device Uid
 
 ```
 Set-DattoRMMDeviceWarranty [-DeviceUid] <string> [-WarrantyDate <string>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 Set-DattoRMMDeviceWarranty [-DeviceUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

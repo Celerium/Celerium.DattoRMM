@@ -22,12 +22,13 @@ Creates an account variable
 
 ```
 New-DattoRMMAccountVariable [-Name <string>] [-Value <string>] [-Masked] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### Data
 
 ```
-New-DattoRMMAccountVariable -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-DattoRMMAccountVariable -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

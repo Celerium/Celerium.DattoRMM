@@ -22,7 +22,7 @@ Gets the saved DattoRMM configuration settings
 
 ```
 Get-DattoRMMModuleSettings [[-DattoRMMConfigPath] <string>] [[-DattoRMMConfigFile] <string>]
- [-OpenConfigFile]
+ [-OpenConfigFile] [<CommonParameters>]
 ```
 
 ## ALIASES

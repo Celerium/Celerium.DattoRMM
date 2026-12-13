@@ -21,7 +21,7 @@ Removes the Datto RMM base URI global variable
 ### Destroy (Default)
 
 ```
-Remove-DattoRMMBaseURI [-WhatIf] [-Confirm]
+Remove-DattoRMMBaseURI [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

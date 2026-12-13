@@ -21,13 +21,14 @@ Fetches data of the job identified by the given job Uid / Fetches components of 
 ### ByJobUid (Default)
 
 ```
-Get-DattoRMMJob [-JobUid] <string> [-Raw]
+Get-DattoRMMJob [-JobUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ### Component
 
 ```
 Get-DattoRMMJob [-JobUid] <string> -Component [-Page <long>] [-Max <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

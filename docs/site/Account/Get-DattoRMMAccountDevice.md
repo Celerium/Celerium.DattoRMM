@@ -23,7 +23,7 @@ Fetches the devices of the authenticated user's account
 ```
 Get-DattoRMMAccountDevice [[-Page] <long>] [[-Max] <long>] [[-FilterId] <long>]
  [[-Hostname] <string>] [[-DeviceType] <string>] [[-OperatingSystem] <string>]
- [[-SiteName] <string>] [-AllResults] [-Raw]
+ [[-SiteName] <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Deletes the site variable identified by the given site Uid and variable Id
 
 ```
 Remove-DattoRMMSiteVariable [-SiteUid] <string> [-VariableId] <long> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

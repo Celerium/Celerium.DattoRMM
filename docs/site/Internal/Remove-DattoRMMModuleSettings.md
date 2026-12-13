@@ -22,6 +22,7 @@ Removes the stored DattoRMM configuration folder
 
 ```
 Remove-DattoRMMModuleSettings [[-DattoRMMConfigPath] <string>] [-AndVariables] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

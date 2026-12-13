@@ -21,7 +21,7 @@ Fetches data of the site (including total number of devices) identified by the g
 ### __AllParameterSets
 
 ```
-Get-DattoRMMSite [-SiteUid] <string> [-Raw]
+Get-DattoRMMSite [-SiteUid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Exports the DattoRMM BaseURI, API, & JSON configuration information to file
 
 ```
 Export-DattoRMMModuleSettings [[-DattoRMMConfigPath] <string>] [[-DattoRMMConfigFile] <string>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

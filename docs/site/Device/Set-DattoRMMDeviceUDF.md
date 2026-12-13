@@ -81,13 +81,14 @@ Set-DattoRMMDeviceUDF [-DeviceUid] <string> [-Udf1 <string>] [-Udf2 <string>] [-
  [-Udf284 <string>] [-Udf285 <string>] [-Udf286 <string>] [-Udf287 <string>] [-Udf288 <string>]
  [-Udf289 <string>] [-Udf290 <string>] [-Udf291 <string>] [-Udf292 <string>] [-Udf293 <string>]
  [-Udf294 <string>] [-Udf295 <string>] [-Udf296 <string>] [-Udf297 <string>] [-Udf298 <string>]
- [-Udf299 <string>] [-Udf300 <string>] [-Raw] [-WhatIf] [-Confirm]
+ [-Udf299 <string>] [-Udf300 <string>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 Set-DattoRMMDeviceUDF [-DeviceUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

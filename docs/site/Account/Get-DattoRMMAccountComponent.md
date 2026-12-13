@@ -22,6 +22,7 @@ Fetches the components records of the authenticated user's account
 
 ```
 Get-DattoRMMAccountComponent [[-Page] <long>] [[-Max] <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

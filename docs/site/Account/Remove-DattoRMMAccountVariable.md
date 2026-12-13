@@ -21,7 +21,7 @@ Deletes the account variable identified by the given variable Id
 ### __AllParameterSets
 
 ```
-Remove-DattoRMMAccountVariable [-VariableId] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-DattoRMMAccountVariable [-VariableId] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,7 +22,7 @@ Fetches the patches of the device identified by the given device Uid
 
 ```
 Get-DattoRMMDevicePatch [-DeviceUid] <string> [-Page <long>] [-Max <long>] [-InstallStatus <string>]
- [-AllResults] [-Raw]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

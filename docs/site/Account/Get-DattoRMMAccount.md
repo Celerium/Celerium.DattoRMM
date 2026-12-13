@@ -21,7 +21,7 @@ Fetches the authenticated user's account data
 ### __AllParameterSets
 
 ```
-Get-DattoRMMAccount [-Raw]
+Get-DattoRMMAccount [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

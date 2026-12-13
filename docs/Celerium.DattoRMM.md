@@ -186,6 +186,10 @@ Creates an account variable
 
 Creates a quick job on the device identified by the given device Uid
 
+### [New-DattoRMMDevicePatchNow](site/Device/New-DattoRMMDevicePatchNow.md)
+
+Execute Patch Now action against selected Patch Management Policy on the device identified by given device Uid
+
 ### [New-DattoRMMSite](site/Site/New-DattoRMMSite.md)
 
 Creates a new site in the authenticated user's account

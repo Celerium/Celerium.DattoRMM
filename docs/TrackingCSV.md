@@ -62,6 +62,7 @@ I recommend downloading the CSV from the link provided rather then viewing the t
 |Device|/v2/device/{deviceUid}|GET|Get-DattoRMMDevice||Yes|Parameter set ByDeviceUid|
 |Device|/v2/device/{deviceUid}/alerts/open|GET|Get-DattoRMMDeviceAlert||Yes|Selector AlertType=Open; Paged|
 |Device|/v2/device/{deviceUid}/alerts/resolved|GET|Get-DattoRMMDeviceAlert||Yes|Selector AlertType=Resolved; Paged|
+|Device|/v2/device/{deviceUid}/patch-now|PUT|New-DattoRMMDevicePatchNow||Yes|Write|
 |Device|/v2/device/{deviceUid}/patches|GET|Get-DattoRMMDevicePatch||Yes|Paged|
 |Device|/v2/device/{deviceUid}/policies/patch-management|GET|Get-DattoRMMDevicePatchPolicy||Yes|Paged|
 |Device|/v2/device/{deviceUid}/quickjob|PUT|New-DattoRMMDeviceJob||Yes|Write|

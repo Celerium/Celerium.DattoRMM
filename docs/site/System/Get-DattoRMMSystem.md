@@ -21,19 +21,19 @@ Fetches the system status (start date, status and version) / Fetches the paginat
 ### Status (Default)
 
 ```
-Get-DattoRMMSystem [-Status] [-Raw]
+Get-DattoRMMSystem [-Status] [-Raw] [<CommonParameters>]
 ```
 
 ### Pagination
 
 ```
-Get-DattoRMMSystem -Pagination [-Raw]
+Get-DattoRMMSystem -Pagination [-Raw] [<CommonParameters>]
 ```
 
 ### RequestRate
 
 ```
-Get-DattoRMMSystem -RequestRate [-Raw]
+Get-DattoRMMSystem -RequestRate [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

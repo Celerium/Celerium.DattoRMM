@@ -22,13 +22,14 @@ Creates/updates the proxy settings for the site identified by the given site Uid
 
 ```
 Set-DattoRMMSiteProxy [-SiteUid] <string> [-ProxyHost <string>] [-Password <string>] [-Port <long>]
- [-Type <string>] [-Username <string>] [-Raw] [-WhatIf] [-Confirm]
+ [-Type <string>] [-Username <string>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Data
 
 ```
 Set-DattoRMMSiteProxy [-SiteUid] <string> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

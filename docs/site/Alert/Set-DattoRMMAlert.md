@@ -21,19 +21,19 @@ Resolves the alert identified by the given alert Uid / Alerts can no longer be m
 ### Resolve (Default)
 
 ```
-Set-DattoRMMAlert [-AlertUid] <string> [-Raw] [-WhatIf] [-Confirm]
+Set-DattoRMMAlert [-AlertUid] <string> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Unmute
 
 ```
-Set-DattoRMMAlert [-AlertUid] <string> -Unmute [-Raw] [-WhatIf] [-Confirm]
+Set-DattoRMMAlert [-AlertUid] <string> -Unmute [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### Mute
 
 ```
-Set-DattoRMMAlert [-AlertUid] <string> -Mute [-Raw] [-WhatIf] [-Confirm]
+Set-DattoRMMAlert [-AlertUid] <string> -Mute [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
