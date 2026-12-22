@@ -266,7 +266,7 @@ The module is built from the files in this repository with the scripts in the [b
 |Script                      |Description                                                                                                  |
 |----------------------------|-------------------------------------------------------------------------------------------------------------|
 |Install-Prerequisites.ps1   |Installs the latest ModuleBuilder, Pester, Microsoft.PowerShell.PlatyPS, & PSScriptAnalyzer                  |
-|New-PublicFunctions.ps1     |(PowerShell 7+) Regenerates every public function, the manifest entries, & `docs/endpoints.csv` from the spec|
+|New-Command.ps1     |(PowerShell 7+) Regenerates every public function, the manifest entries, & `docs/endpoints.csv` from the spec|
 |Get-DattoRMMSpec.ps1        |(PowerShell 7+) Downloads the online spec & saves it as `docs/DattoRMM-<version>.json`                       |
 |Compare-DattoRMMSpec.ps1    |Compares the newest local spec in `docs` with the online spec & optionally updates it                         |
 |Invoke-ModuleBuild.ps1      |Builds the module & the spec into `build/Celerium.DattoRMM/<version>`                                        |
@@ -282,7 +282,7 @@ The scripts never delete files. Public functions that are no longer generated ar
 ./build/Invoke-PesterTests.ps1 -Version 2.0.0 -BuildTarget built
 ```
 
-To support a newer version of the API, run `./build/Compare-DattoRMMSpec.ps1` to see what changed in the online spec compared with the newest spec in `docs`. Run `./build/Get-DattoRMMSpec.ps1` to download the online spec as `docs/DattoRMM-<version>.json` (a different file with the same name is first copied to `build/Archive`), then run `./build/New-PublicFunctions.ps1`. The function names of the endpoints are defined in the `$FunctionNameMap` & `$SelectorMap` tables of `New-PublicFunctions.ps1`. The spec is public, no API keys are needed to download it.
+To support a newer version of the API, run `./build/Compare-DattoRMMSpec.ps1` to see what changed in the online spec compared with the newest spec in `docs`. Run `./build/Get-DattoRMMSpec.ps1` to download the online spec as `docs/DattoRMM-<version>.json` (a different file with the same name is first copied to `build/Archive`), then run `./build/New-Command.ps1`. The function names of the endpoints are defined in the `$FunctionNameMap` & `$SelectorMap` tables of `New-Command.ps1`. The spec is public, no API keys are needed to download it.
 
 **Live tests** make real, read-only GET requests (a small number, because of the rate limits). They are excluded unless the following environment variables are set and the `Live` tag is included:
 

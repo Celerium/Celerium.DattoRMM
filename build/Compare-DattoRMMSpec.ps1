@@ -27,7 +27,7 @@
 
     Nothing is changed unless -UpdateLocal is used. With -UpdateLocal the local spec is replaced by the
     online spec & the old local spec is first copied to build\Archive\<date> so nothing is lost. After an
-    update run New-PublicFunctions.ps1 to regenerate the functions. When the online spec has a new
+    update run New-Command.ps1 to regenerate the functions. When the online spec has a new
     version number use Get-DattoRMMSpec.ps1 instead, so that the file name matches the version
 
     The script works on Windows PowerShell 5.1, PowerShell 7+, Linux, & macOS
@@ -419,7 +419,7 @@ if ($UpdateLocal -and -not $Result.Identical) {
         $Result.Updated     = $true
         $Result.ArchivePath = $ArchiveFile
 
-        Write-Verbose "The local spec was replaced. Run New-PublicFunctions.ps1 to regenerate the functions"
+        Write-Verbose "The local spec was replaced. Run New-Command.ps1 to regenerate the functions"
 
     }
 

@@ -35,8 +35,8 @@
     name already exists & is different, the existing file is copied to build\Archive\<date> first.
     When the existing file is identical nothing is changed
 
-    The New-PublicFunctions.ps1 & Compare-DattoRMMSpec.ps1 scripts use the newest spec (highest
-    version) in the docs folder, so after a download run New-PublicFunctions.ps1 to regenerate the
+    The New-Command.ps1 & Compare-DattoRMMSpec.ps1 scripts use the newest spec (highest
+    version) in the docs folder, so after a download run New-Command.ps1 to regenerate the
     functions
 
 .PARAMETER Uri

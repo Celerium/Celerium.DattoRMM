@@ -2,7 +2,7 @@
 .NOTES
     Copyright 1990-2027 Celerium
 
-    NAME: New-PublicFunctions.ps1
+    NAME: New-Command.ps1
     Type: PowerShell
 
         AUTHOR:  David Schulte
@@ -15,7 +15,7 @@
     Generates the public functions from the Datto RMM OpenAPI spec
 
 .DESCRIPTION
-    The New-PublicFunctions.ps1 script reads the Datto RMM OpenAPI 3 json file (docs\DattoRMM-<version>.json)
+    The New-Command.ps1 script reads the Datto RMM OpenAPI 3 json file (docs\DattoRMM-<version>.json)
     and generates a public function for every endpoint in the spec
 
     - GET endpoints are generated as Get- functions
@@ -62,12 +62,12 @@
     Base uri of the GitHub pages site which is used for the help .LINK values
 
 .EXAMPLE
-    .\New-PublicFunctions.ps1
+    .\New-Command.ps1
 
     Regenerates every public function, the module manifest entries, & the endpoints.csv file
 
 .EXAMPLE
-    .\New-PublicFunctions.ps1 -WhatIf
+    .\New-Command.ps1 -WhatIf
 
     Shows what would be generated without writing any files
 
@@ -430,7 +430,7 @@ function Get-SampleValue {
     return "'Example'"
 }
 
-function Sort-Ordinal {
+function Get-OrdinalSortedItem {
     # Culture independent sorting so that Windows, Linux, & macOS generate identical files
     param (
         [object[]]$Items,
@@ -847,7 +847,7 @@ Write-Verbose " - (1/5) - $(Get-Date -Format MM-dd-HH:mm) - Reading OpenAPI spec
 $Spec = Get-Content -Path $JsonSpec -Raw | ConvertFrom-Json -AsHashtable -Depth 100
 
 # Private functions, they can not be reused as public function names
-$PrivateFiles       = @(Sort-Ordinal -Items @(Get-ChildItem -Path $PrivatePath -Filter '*.ps1' -Recurse) -Key { $_.FullName -replace '\\', '/' })
+$PrivateFiles       = @(Get-OrdinalSortedItem -Items @(Get-ChildItem -Path $PrivatePath -Filter '*.ps1' -Recurse) -Key { $_.FullName -replace '\\', '/' })
 $PrivateFunctions   = foreach ($File in $PrivateFiles) {
     $Ast = [System.Management.Automation.Language.Parser]::ParseFile($File.FullName, [ref]$null, [ref]$null)
     $Defined = $Ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.FunctionDefinitionAst] }
@@ -857,7 +857,7 @@ $PrivateFunctions   = foreach ($File in $PrivateFiles) {
 $Endpoints      = [System.Collections.Generic.List[object]]::new()
 $HeadEndpoints  = [System.Collections.Generic.List[object]]::new()
 
-foreach ($Path in (Sort-Ordinal -Items @($Spec.paths.Keys))) {
+foreach ($Path in (Get-OrdinalSortedItem -Items @($Spec.paths.Keys))) {
     foreach ($Method in 'get','post','put','patch','delete','head') {
 
         $Operation = $Spec.paths[$Path][$Method]
@@ -1020,7 +1020,7 @@ foreach ($Group in ($Endpoints | Group-Object -Property Function)) {
 
 }
 
-$Units = @(Sort-Ordinal -Items @($Units) -Key { "$($_.Category)|$($_.Function)" })
+$Units = @(Get-OrdinalSortedItem -Items @($Units) -Key { "$($_.Category)|$($_.Function)" })
 
 #EndRegion  [ Combine Endpoints ]
 
@@ -1503,11 +1503,11 @@ Write-Verbose " - (5/5) - $(Get-Date -Format MM-dd-HH:mm) - Updating module mani
 
 $ModuleFileEntries = @(
     foreach ($File in $PrivateFiles) { 'Private/' + (($File.FullName.Substring($ModulePath.Length + 1)) -replace '^Private[\\/]', '' -replace '\\', '/') }
-    foreach ($File in (Sort-Ordinal -Items @($GeneratedFiles) -Key { $_ -replace '\\', '/' })) { 'Public/' + (($File.Substring($PublicPath.Length + 1)) -replace '\\', '/') }
+    foreach ($File in (Get-OrdinalSortedItem -Items @($GeneratedFiles) -Key { $_ -replace '\\', '/' })) { 'Public/' + (($File.Substring($PublicPath.Length + 1)) -replace '\\', '/') }
 )
 
 $NestedModules      = ($ModuleFileEntries | ForEach-Object { "                    '$_'" }) -join ",`n"
-$ExportedFunctions  = (@(Sort-Ordinal -Items @((@($PrivateFunctions.Name) + @($Units.Function) | Select-Object -Unique))) | ForEach-Object { "        '$_'" }) -join ",`n"
+$ExportedFunctions  = (@(Get-OrdinalSortedItem -Items @((@($PrivateFunctions.Name) + @($Units.Function) | Select-Object -Unique))) | ForEach-Object { "        '$_'" }) -join ",`n"
 
 $PrivateAliases = foreach ($File in $PrivateFiles) {
     $Ast = [System.Management.Automation.Language.Parser]::ParseFile($File.FullName, [ref]$null, [ref]$null)
@@ -1520,7 +1520,7 @@ $PrivateAliases = foreach ($File in $PrivateFiles) {
 }
 
 $AllAliases         = @(@($PrivateAliases) + @($Units.Aliases) | Where-Object { $_ } | Select-Object -Unique)
-$ExportedAliases    = if ($AllAliases.Count) { "@(`n" + ((@(Sort-Ordinal -Items $AllAliases) | ForEach-Object { "        '$_'" }) -join ",`n") + "`n    )" } else { '@()' }
+$ExportedAliases    = if ($AllAliases.Count) { "@(`n" + ((@(Get-OrdinalSortedItem -Items $AllAliases) | ForEach-Object { "        '$_'" }) -join ",`n") + "`n    )" } else { '@()' }
 
 if ($PSCmdlet.ShouldProcess($ManifestPath, 'Update NestedModules, FunctionsToExport, & AliasesToExport')) {
 
@@ -1537,7 +1537,7 @@ if ($PSCmdlet.ShouldProcess($ManifestPath, 'Update NestedModules, FunctionsToExp
 # endpoints.csv
 $CsvRows = [System.Collections.Generic.List[object]]::new()
 
-foreach ($Function in (Sort-Ordinal -Items @($PrivateFunctions) -Key { $_.File.FullName -replace '\\', '/' })) {
+foreach ($Function in (Get-OrdinalSortedItem -Items @($PrivateFunctions) -Key { $_.File.FullName -replace '\\', '/' })) {
 
     $Method = switch -Regex ($Function.Name) {
         '^(Get|Test|Invoke|ConvertTo|Import)-'          { 'GET' }
@@ -1553,7 +1553,7 @@ foreach ($Function in (Sort-Ordinal -Items @($PrivateFunctions) -Key { $_.File.F
 $UnitLookup = @{}
 foreach ($Unit in $Units) { foreach ($Member in $Unit.Members) { $UnitLookup["$($Member.Endpoint.Method) $($Member.Endpoint.Path)"] = [PSCustomObject]@{ Unit = $Unit; Member = $Member } } }
 
-foreach ($Endpoint in (Sort-Ordinal -Items @($Endpoints) -Key { "$($_.Path)`t$(@('GET','POST','PUT','PATCH','DELETE').IndexOf($_.Method))" })) {
+foreach ($Endpoint in (Get-OrdinalSortedItem -Items @($Endpoints) -Key { "$($_.Path)`t$(@('GET','POST','PUT','PATCH','DELETE').IndexOf($_.Method))" })) {
 
     $Lookup = $UnitLookup["$($Endpoint.Method) $($Endpoint.Path)"]
     $Notes  = [System.Collections.Generic.List[string]]::new()
@@ -1572,7 +1572,7 @@ foreach ($Endpoint in (Sort-Ordinal -Items @($Endpoints) -Key { "$($_.Path)`t$(@
 }
 
 # HEAD endpoints only check if an item exists & are tracked without a function
-foreach ($Endpoint in (Sort-Ordinal -Items @($HeadEndpoints) -Key { $_.Path })) {
+foreach ($Endpoint in (Get-OrdinalSortedItem -Items @($HeadEndpoints) -Key { $_.Path })) {
     $CsvRows.Add([PSCustomObject]@{ Category = $Endpoint.Category; EndpointUri = $Endpoint.Path; Method = $Endpoint.Method; Function = ''; Example = ''; Complete = 'No'; Notes = 'Not generated' })
 }
 

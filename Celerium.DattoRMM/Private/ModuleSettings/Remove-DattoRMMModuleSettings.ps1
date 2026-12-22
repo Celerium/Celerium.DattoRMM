@@ -61,14 +61,20 @@ function Remove-DattoRMMModuleSettings {
 
         if(Test-Path $DattoRMMConfigPath)  {
 
-            Remove-Item -Path $DattoRMMConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
+            if ($PSCmdlet.ShouldProcess($DattoRMMConfigPath, 'Remove the Celerium.DattoRMM configuration folder')) {
 
-            If ($AndVariables) {
-                Remove-DattoRMMAPIKey
-                Remove-DattoRMMBaseURI
-            }
+                try {
+                    Remove-Item -Path $DattoRMMConfigPath -Recurse -Force -ErrorAction Stop
+                }
+                catch {
+                    Write-Error "The Celerium.DattoRMM configuration folder could not be removed from [ $DattoRMMConfigPath ]: $($_.Exception.Message)"
+                    return
+                }
 
-            if ($WhatIfPreference -eq $false) {
+                if ($AndVariables) {
+                    Remove-DattoRMMAPIKey
+                    Remove-DattoRMMBaseURI
+                }
 
                 if (!(Test-Path $DattoRMMConfigPath)) {
                     Write-Output "The Celerium.DattoRMM configuration folder has been removed successfully from [ $DattoRMMConfigPath ]"
