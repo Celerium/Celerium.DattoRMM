@@ -6,6 +6,15 @@ A new entry is added automatically by the `ChangeLog` GitHub workflow after the 
 
 <!-- releases -->
 
+## [v2.1.0](https://github.com/Celerium/Celerium.DattoRMM/releases/tag/v2.1.0) - 2026-12-13
+
+Add new endpoints
+
+- Get-DattoRMMDevicePatchNow
+- New-DattoRMMDevicePatchNow
+
+**Full Changelog**: https://github.com/Celerium/Celerium.DattoRMM/compare/2.0.0...v2.1.0
+
 ## [2.0.0](https://github.com/Celerium/Celerium.DattoRMM/releases/tag/2.0.0) - 2026-11-29
 
 ### What's Changed
